@@ -1164,6 +1164,9 @@ body.account-open .account-scrim { pointer-events: auto; }
   transition:border-color .15s;
 }
 .lang-toggle:active { opacity:.6; }
+/* In a detail modal's head: slightly smaller, at the far right */
+.modal-head .modal-lang { height:24px; padding:0 8px; flex-shrink:0; }
+.modal-head .modal-lang .lang-flag { width:16px; height:16px; }
 .lang-toggle .lang-seg { display:inline-flex; align-items:center; gap:5px; }
 .lang-toggle .lang-seg:not(.active) { display:none; }
 .lang-toggle .lang-flag {

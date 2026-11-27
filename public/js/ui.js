@@ -830,9 +830,21 @@ function wireModalBack(backStack) {
 // current entity type: blue=char, purple=word, green=radical, gray=component.
 const MODAL_TYPE_LABEL = { char: 'lbl.char', word: 'lbl.word', radical: 'lbl.radical', component: 'lbl.component' };
 function modalHeadHTML(kind, backStack, extraHTML = '') {
-  return `<div class="modal-head">${modalBackHTML(backStack)}`
+  return `<div class="modal-head">`
+    + `<button type="button" class="lang-toggle modal-lang" aria-label="Language">${langToggleHTML()}</button>`
+    + `${modalBackHTML(backStack)}`
     + `<span class="modal-type"><span class="mt-dot"></span>${t(MODAL_TYPE_LABEL[kind] || 'lbl.char')}</span>${extraHTML}</div>`;
 }
+
+// Re-opens the modal that is currently shown (set by each opener), so a language change
+// repaints it in place.
+let modalReopen = null;
+modalContent.addEventListener('click', e => {
+  if (!e.target.closest('.modal-lang')) return;
+  e.stopPropagation();
+  toggleLanguage();
+  modalReopen?.();
+});
 
 export function closeResetModal() {
   const rb = document.getElementById('reset-backdrop');
@@ -903,6 +915,7 @@ export async function openModal(card, backStack = []) {
     : '<span class="char-chip-empty">—</span>';
 
   modalContent.dataset.type = 'char';
+  modalReopen = () => openModal(card, backStack);
   const backHTML = modalHeadHTML('char', backStack, statusChipHTML(card.char));
 
   modalContent.innerHTML = `
@@ -1067,6 +1080,7 @@ function openRadicalModal(rad, backStack = []) {
   const charsHTML = compoundCharsHTML(chars);
 
   modalContent.dataset.type = 'radical';
+  modalReopen = () => openRadicalModal(rad, backStack);
   const backHTML = modalHeadHTML('radical', backStack);
 
   modalContent.innerHTML = `
@@ -1097,6 +1111,7 @@ function openComponentModal(comp, backStack = []) {
   const hasPinyin = !!(comp.pinyin && comp.pinyin.trim());
 
   modalContent.dataset.type = 'component';
+  modalReopen = () => openComponentModal(comp, backStack);
   const backHTML = modalHeadHTML('component', backStack);
 
   modalContent.innerHTML = `
@@ -1191,6 +1206,7 @@ export async function openWordModal(word, backStack = []) {
     : '<span class="char-chip-empty">—</span>';
 
   modalContent.dataset.type = 'word';
+  modalReopen = () => openWordModal(word, backStack);
   const backHTML = modalHeadHTML('word', backStack, statusChipHTML(word.word));
 
   modalContent.innerHTML = `
@@ -2317,15 +2333,19 @@ const toggleTheme = () => setTheme(nextTheme(document.documentElement.getAttribu
 // repaints the deck, grid, slang and profile. The deck isn't rebuilt (no
 // reshuffle) — applyLanguage() localizes the live cards too.
 const profileLangBtn = document.getElementById('profileLangBtn');
+// Two-sided switch: EN (flag left) | ES (flag right); the active side is filled.
+// Shared by the profile header button and the one in the detail modals.
+function langToggleHTML() {
+  return `<span class="lang-seg${state.lang === 'en' ? ' active' : ''}" data-lang="en">${FLAG_SVG.en}<span>EN</span></span>` +
+    `<span class="lang-seg${state.lang === 'es' ? ' active' : ''}" data-lang="es"><span>ES</span>${FLAG_SVG.es}</span>`;
+}
 const syncLangBtn = () => {
   if (!profileLangBtn) return;
-  // Two-sided switch: EN (flag left) | ES (flag right); the active side is filled.
-  profileLangBtn.innerHTML =
-    `<span class="lang-seg${state.lang === 'en' ? ' active' : ''}" data-lang="en">${FLAG_SVG.en}<span>EN</span></span>` +
-    `<span class="lang-seg${state.lang === 'es' ? ' active' : ''}" data-lang="es"><span>ES</span>${FLAG_SVG.es}</span>`;
+  profileLangBtn.innerHTML = langToggleHTML();
 };
 syncLangBtn();
-profileLangBtn?.addEventListener('click', () => {
+profileLangBtn?.addEventListener('click', toggleLanguage);
+function toggleLanguage() {
   // Only the active side is visible, so any tap simply flips the language.
   state.lang = state.lang === 'es' ? 'en' : 'es';
   syncLangBtn();
@@ -2339,7 +2359,7 @@ profileLangBtn?.addEventListener('click', () => {
   renderGroups();
   if (state.PHRASES.length) renderSlang();
   renderProfile();
-});
+}
 
 /* ── SETTINGS PANEL ── */
 (() => {
