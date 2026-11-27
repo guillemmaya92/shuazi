@@ -11,6 +11,7 @@ import { mountVirtualGrid, destroyAllVirtualGrids, VIRTUALIZE_THRESHOLD } from '
 import { maybeShowGroupsCoach } from './coach.js';
 import { openStrokeOrder } from './stroke-order.js';
 import { startTour } from './tour.js';
+import { initAddWord } from './add-word.js';
 import { renderTexts, syncTextWordStatus, getAdminDelete, setAdminDelete, closeText, toggleTextHighlight, toggleTextPinyin, toggleTextStatus, toggleTextListen, stopTextAudio, setReaderMode } from './texts.js';
 
 // Speaker icon + helper for the per-modal "listen" button (mirrors cards.js).
@@ -105,7 +106,19 @@ function clearGrid(g) {
   else g.replaceChildren();
 }
 
+// Admin "+" (add a word): only while signed in as admin AND the Admin switch is on.
+function paintGroupsAddBtn() {
+  const btn = document.getElementById('groupsAddBtn');
+  if (!btn) return;
+  btn.style.display = state.supaUser && state.isAdmin && getAdminDelete() ? '' : 'none';
+  if (!btn.dataset.wired) {
+    btn.dataset.wired = '1';
+    initAddWord(btn, () => renderGroups());
+  }
+}
+
 export function renderGroups() {
+  paintGroupsAddBtn();
   const scrollEl = document.getElementById('groups-scroll');
   const container = document.getElementById('groups-content');
   const levels = [1, 2, 3, 4, 5, 6, 7];
@@ -2309,6 +2322,7 @@ profileLangBtn?.addEventListener('click', () => {
     if (!adminDelBtn) return;
     adminDelBtn.style.display = state.supaUser && state.isAdmin ? '' : 'none';
     adminDelBtn.setAttribute('aria-checked', String(getAdminDelete()));
+    paintGroupsAddBtn();
   };
   adminDelBtn?.addEventListener('click', () => {
     setAdminDelete(!getAdminDelete());

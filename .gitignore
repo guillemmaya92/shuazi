@@ -1,2 +1,3 @@
 scripts/.certs/
-scripts/.words_cache.json
+scripts/.words_cache.jsonscripts/.phrases_pinyin.jsonl
+scripts/.phrases_pinyin_failed.jsonl
