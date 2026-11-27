@@ -91,7 +91,7 @@ function close() {
 }
 
 // Same refresh logic as text-create: getSession() can return an expired token.
-async function freshAccessToken() {
+export async function freshAccessToken() {
   let { data: { session } } = await supa.auth.getSession();
   if (!session) return null;
   if ((session.expires_at ?? 0) * 1000 - Date.now() < 60_000) {

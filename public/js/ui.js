@@ -12,6 +12,7 @@ import { maybeShowGroupsCoach } from './coach.js';
 import { openStrokeOrder } from './stroke-order.js';
 import { startTour } from './tour.js';
 import { initAddWord } from './add-word.js';
+import { enableMeaningEdit, enablePhraseEdit, enableHskEdit } from './admin-edit.js';
 import { renderTexts, syncTextWordStatus, getAdminDelete, setAdminDelete, closeText, toggleTextHighlight, toggleTextPinyin, toggleTextStatus, toggleTextListen, stopTextAudio, setReaderMode } from './texts.js';
 
 // Speaker icon + helper for the per-modal "listen" button (mirrors cards.js).
@@ -104,6 +105,14 @@ wordTileProto.innerHTML = '<div class="tc"></div><div class="tp"></div>';
 function clearGrid(g) {
   if (g._vgrid) { g._vgrid.destroy(); g._vgrid = null; }
   else g.replaceChildren();
+}
+
+// After an admin changes an HSK level the item moves to another group: repaint Groups.
+function repaintGroupsKeepScroll() {
+  const scrollEl = document.getElementById('groups-scroll');
+  const y = scrollEl ? scrollEl.scrollTop : 0;
+  renderGroups();
+  if (scrollEl) scrollEl.scrollTop = y;
 }
 
 // Admin "+" (add a word): only while signed in as admin AND the Admin switch is on.
@@ -902,14 +911,16 @@ export async function openModal(card, backStack = []) {
       ${strokeCellHTML(t('lbl.char'), card.char)}
       <div class="info-cell cell-listen"><div class="cell-listen-main"><div class="lbl">${t('lbl.pinyin')}</div><div class="val">${card.pinyin}</div></div><button class="cell-listen-btn" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>
       <div class="info-cell"><div class="lbl">${t('lbl.radical')}</div><div class="char-chips">${radicalHTML}</div></div>
-      <div class="info-cell"><div class="lbl">${t('lbl.level')}</div><div class="val"><span class="hsk-pill hsk-${card.hsk}">${hskLabel(card.hsk)}</span></div></div>
-      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val">${card.meaning}</div></div>
+      <div class="info-cell"><div class="lbl">${t('lbl.level')}</div><div class="val"><span data-hsk-edit class="hsk-pill hsk-${card.hsk}">${hskLabel(card.hsk)}</span></div></div>
+      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val" data-meaning>${card.meaning}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.components')}</div><div class="char-chips stack">${componentsHTML}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.compoundWords')} (${cardWords.length})</div><div class="words-list" style="margin-top:6px">${groupsHTML}</div></div>
     </div>
   `;
 
   attachModalListen(card.char);
+  enableMeaningEdit(modalContent.querySelector('[data-meaning]'), { table: 'chars', row: card });
+  enableHskEdit(modalContent.querySelector('[data-hsk-edit]'), { table: 'chars', row: card, onSaved: repaintGroupsKeepScroll });
 
   wireStrokeOpen(card.char);   // tap the character or the pencil to see stroke order
   wireStatusChip(modalContent, card, card.char);
@@ -1064,11 +1075,12 @@ function openRadicalModal(rad, backStack = []) {
       ${strokeCellHTML(t('lbl.radical'), rad.radical)}
       <div class="info-cell cell-listen"><div class="cell-listen-main"><div class="lbl">${t('lbl.pinyin')}</div><div class="val">${rad.pinyin}</div></div><button class="cell-listen-btn" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>
       <div class="info-cell"><div class="lbl">${t('lbl.strokes')}</div><div class="val">${rad.stroke}</div></div>
-      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val">${rad.meaning}</div></div>
+      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val" data-meaning>${rad.meaning}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.compoundChars')} (${chars.length})</div><div class="words-list" style="margin-top:6px">${charsHTML}</div></div>
     </div>
   `;
   attachModalListen(hanziForReading(rad.radical, rad.pinyin));
+  enableMeaningEdit(modalContent.querySelector('[data-meaning]'), { table: 'radicals', row: rad });
   wireModalBack(backStack);
   wireCompoundGroups();
   wireCompoundChars([...backStack, { kind: 'radical', data: rad }]);
@@ -1093,11 +1105,12 @@ function openComponentModal(comp, backStack = []) {
       ${strokeCellHTML(t('lbl.component'), comp.component)}
       <div class="info-cell${hasPinyin ? ' cell-listen' : ''}">${hasPinyin ? '<div class="cell-listen-main">' : ''}<div class="lbl">${t('lbl.pinyin')}</div><div class="val">${comp.pinyin || '—'}</div>${hasPinyin ? `</div><button class="cell-listen-btn" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button>` : ''}</div>
       <div class="info-cell"><div class="lbl">${t('lbl.strokes')}</div><div class="val">${comp.stroke}</div></div>
-      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val">${comp.meaning}</div></div>
+      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val" data-meaning>${comp.meaning}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.compoundChars')} (${chars.length})</div><div class="words-list" style="margin-top:6px">${charsHTML}</div></div>
     </div>
   `;
   if (hasPinyin) attachModalListen(hanziForReading(comp.component, comp.pinyin));
+  enableMeaningEdit(modalContent.querySelector('[data-meaning]'), { table: 'components', row: comp });
   wireModalBack(backStack);
   wireCompoundGroups();
   wireCompoundChars([...backStack, { kind: 'component', data: comp }]);
@@ -1184,15 +1197,17 @@ export async function openWordModal(word, backStack = []) {
     ${backHTML}
     <div class="info-row" style="grid-template-columns:1fr 1fr">
       ${strokeCellHTML(t('lbl.word'), word.word)}
-      <div class="info-cell"><div class="lbl">${t('lbl.level')}</div><div class="val"><span class="hsk-pill ${hskColors[word.hsk] ?? ''}">${word.hsk == null ? 'HSK ?' : hskLabel(word.hsk)}</span></div></div>
+      <div class="info-cell"><div class="lbl">${t('lbl.level')}</div><div class="val"><span data-hsk-edit class="hsk-pill ${hskColors[word.hsk] ?? ''}">${word.hsk == null ? 'HSK ?' : hskLabel(word.hsk)}</span></div></div>
       <div class="info-cell cell-listen"><div class="cell-listen-main"><div class="lbl">${t('lbl.pinyin')}</div><div class="val">${word.pinyin ?? '—'}</div></div><button class="cell-listen-btn" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>
       <div class="info-cell"><div class="lbl">${t('lbl.pos')}</div><div class="char-chips">${posHTML}</div></div>
-      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val">${word.meaning ?? '—'}</div></div>
+      <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val" data-meaning>${word.meaning ?? '—'}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.characters')}</div><div class="char-chips stack">${charsHTML}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.phrases')}</div><div class="word-phrases-list" id="wm-phrases"><span style="color:var(--faint);font-size:.75rem">${t('word.loading')}</span></div></div>
     </div>
   `;
   attachModalListen(word.word);
+  enableMeaningEdit(modalContent.querySelector('[data-meaning]'), { table: 'words', row: word });
+  enableHskEdit(modalContent.querySelector('[data-hsk-edit]'), { table: 'words', row: word, onSaved: repaintGroupsKeepScroll });
   wireModalBack(backStack);
   wireStrokeOpen(word.word);
   wireStatusChip(modalContent, word, word.word);
@@ -1217,8 +1232,24 @@ export async function openWordModal(word, backStack = []) {
   phrasesEl.innerHTML = phrases.length === 0
     ? '<span style="color:var(--faint);font-size:.75rem">No phrases found</span>'
     : phrases.map(p =>
-        `<div style="position:relative;display:flex;flex-direction:column;gap:2px;padding:7px 34px 7px 9px;background:var(--surf2);border:1px solid var(--bdr);border-radius:9px"><span style="font-family:var(--cjk);font-size:.9rem;font-weight:600;color:var(--txt);line-height:1.3">${p.phrase}</span><span style="font-size:.72rem;color:var(--muted);line-height:1.3">${p.pinyin ?? ''}</span><span style="font-size:.72rem;color:var(--faint);line-height:1.3">${p.meaning ?? ''}</span><button class="cell-listen-btn phrase-listen-btn" data-phrase="${p.phrase}" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>`
+        `<div style="position:relative;display:flex;flex-direction:column;gap:2px;padding:7px 34px 7px 9px;background:var(--surf2);border:1px solid var(--bdr);border-radius:9px"><span data-f="phrase" style="font-family:var(--cjk);font-size:.9rem;font-weight:600;color:var(--txt);line-height:1.3">${p.phrase}</span><span data-f="pinyin" style="font-size:.72rem;color:var(--muted);line-height:1.3">${p.pinyin ?? ''}</span><span data-meaning style="font-size:.72rem;color:var(--faint);line-height:1.3">${p.meaning ?? ''}</span><button class="cell-listen-btn phrase-listen-btn" data-phrase="${p.phrase}" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>`
       ).join('');
+
+  // Admin mode: only the hanzi of a phrase is editable. Pinyin and EN/ES translations are
+  // regenerated by DeepSeek (edit-phrase Edge Function), so repaint them after saving.
+  [...phrasesEl.children].forEach((card, i) => {
+    const row = phrases[i];
+    if (!row) return;
+    enablePhraseEdit(card.querySelector('[data-f="phrase"]'), {
+      row,
+      onSaved: r => {
+        const py = card.querySelector('[data-f="pinyin"]');
+        const mn = card.querySelector('[data-meaning]');
+        if (py) py.textContent = r.pinyin ?? '';
+        if (mn) mn.textContent = r.meaning ?? '';
+      },
+    });
+  });
 
   phrasesEl.querySelectorAll('.phrase-listen-btn').forEach(btn => {
     btn.addEventListener('click', e => {

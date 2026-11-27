@@ -66,10 +66,11 @@ export function fetchPhrasesForWord(wordId) {
     // 2) fetch those phrases
     const { data } = await supa
       .from('phrases')
-      .select('phrase, pinyin, meaning, meaning_es')
+      .select('id, phrase, pinyin, meaning, meaning_es')
       .in('id', ids)
       .order('id', { ascending: true });
     state.phrasesByWord[wordId] = (data || []).map(p => localizeRow({
+      id:         p.id,
       phrase:     p.phrase,
       pinyin:     p.pinyin,
       meaning:    p.meaning,

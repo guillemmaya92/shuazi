@@ -2240,6 +2240,32 @@ body.recents-open .tr-history-scrim { pointer-events:auto; }
   color:var(--tc, var(--blue)); opacity:.8; cursor:pointer;
 }
 .stroke-open-btn svg { width:13px; height:13px; }
+
+/* Admin: the meaning text is tappable (no icon) and opens an inline editor */
+.meaning-editable {
+  cursor:text; -webkit-tap-highlight-color:transparent;
+  text-decoration:underline dotted; text-decoration-color:var(--blue);
+  text-decoration-thickness:1px; text-underline-offset:3px;
+}
+.meaning-editor { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+.meaning-editor textarea {
+  width:100%; box-sizing:border-box; resize:vertical; min-height:56px;
+  background:var(--bg); border:1px solid var(--bdr); border-radius:10px; padding:8px 10px;
+  font:inherit; font-size:.8rem; line-height:1.4; color:var(--txt); outline:none;
+}
+.meaning-editor textarea:focus { border-color:var(--blue); }
+.meaning-editor select {
+  width:100%; box-sizing:border-box; background:var(--bg); border:1px solid var(--bdr);
+  border-radius:10px; padding:8px 10px; font:inherit; font-size:.8rem; color:var(--txt); outline:none;
+}
+.meaning-editor-msg { font-size:.68rem; color:var(--muted); min-height:.8rem; }
+.meaning-editor-actions { display:flex; gap:6px; }
+.meaning-editor-actions button {
+  flex:1; padding:8px; border-radius:10px; font-size:.74rem; font-weight:700; cursor:pointer;
+  background:var(--surf); border:1px solid var(--bdr); color:var(--muted);
+}
+.meaning-editor-actions .me-save { background:var(--blue); border-color:var(--blue); color:#fff; }
+.meaning-editor-actions button:disabled { opacity:.6; }
 .stroke-open-btn:active { transform:scale(.9); }
 
 .stroke-backdrop {
