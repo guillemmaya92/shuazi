@@ -53,6 +53,7 @@ export const state = {
   activeStatuses:  new Set(_initialStatuses),
   gridSort:      'pinyin',
   gridSearch:    '',
+  gridSearchMode: 'word',   // 'word' (hanzi/pinyin) | 'meaning'
   showPinyin:    _initialShowPinyin,
   theme:         _initialTheme,
   lang:          _initialLang,   // UI content language: 'en' | 'es'

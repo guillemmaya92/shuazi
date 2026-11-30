@@ -841,6 +841,12 @@ input, textarea, [contenteditable="true"],
 }
 .search-bar-wrap input::placeholder { color:var(--faint); opacity:.5; }
 #searchClear, #textsSearchClear { display:grid; place-items:center; color:var(--faint); padding:0; }
+#searchModeBtn {
+  flex-shrink:0; font:inherit; font-size:.68rem; font-weight:700; line-height:1;
+  padding:5px 9px; border-radius:8px; border:1px solid var(--bdr);
+  background:var(--bg, transparent); color:var(--faint); cursor:pointer;
+}
+#searchModeBtn:active { opacity:.7; }
 /* The Texts search field is type="search": drop the browser's own clear "x" (we have ours) */
 #textsSearchInput::-webkit-search-cancel-button { display:none; -webkit-appearance:none; }
 

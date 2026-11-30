@@ -126,12 +126,24 @@ function paintGroupsAddBtn() {
   }
 }
 
+// Meaning search: case-insensitive match against meaning (and meaning_es when present).
+function meaningMatches(item, term, exact) {
+  const tl = term.toLowerCase();
+  return [item.meaning, item.meaning_es].some(m => {
+    if (!m) return false;
+    const ml = String(m).toLowerCase();
+    return exact ? ml.split(/[;,/]\s*/).some(p => p.trim() === tl) : ml.includes(tl);
+  });
+}
+
 export function renderGroups() {
   paintGroupsAddBtn();
+  paintSearchModeBtn();
   const scrollEl = document.getElementById('groups-scroll');
   const container = document.getElementById('groups-content');
   const levels = [1, 2, 3, 4, 5, 6, 7];
   const q = state.gridSearch.trim();
+  const meaningMode = state.gridSearchMode === 'meaning';
   // Mirror the deck's status filter on the grid: an item passes when its
   // status (known / review / left) is among the active status filters.
   const passesStatus = key => state.activeStatuses.has(
@@ -164,6 +176,7 @@ export function renderGroups() {
       const term     = exact ? q.slice(1, -1) : q;
       const normTerm = normalizePinyin(term).replace(/\s+/g, '');
       sortedRadicals = sortedRadicals.filter(r => {
+        if (meaningMode) return meaningMatches(r, term, exact);
         const normPinyin = normalizePinyin(r.pinyin ?? '').replace(/\s+/g, '');
         if (exact) return r.radical === term || normPinyin === normTerm;
         return r.radical.includes(term) || normPinyin.includes(normTerm);
@@ -265,6 +278,7 @@ export function renderGroups() {
       const term     = exact ? q.slice(1, -1) : q;
       const normTerm = normalizePinyin(term).replace(/\s+/g, '');
       sortedComponents = sortedComponents.filter(c => {
+        if (meaningMode) return meaningMatches(c, term, exact);
         const normPinyin = normalizePinyin(c.pinyin ?? '').replace(/\s+/g, '');
         if (exact) return c.component === term || normPinyin === normTerm;
         return c.component.includes(term) || normPinyin.includes(normTerm);
@@ -379,6 +393,7 @@ export function renderGroups() {
       const term     = exact ? q.slice(1, -1) : q;
       const normTerm = normalizePinyin(term).replace(/\s+/g, '');
       wgroup = wgroup.filter(w => {
+        if (meaningMode) return meaningMatches(w, term, exact);
         const normPinyin = normalizePinyin(w.pinyin ?? '').replace(/\s+/g, '');
         if (exact) return w.word === term || normPinyin === normTerm;
         return w.word.includes(term) || normPinyin.includes(normTerm);
@@ -598,7 +613,7 @@ export function renderGroups() {
     if (q) {
       const exact = q.startsWith('"') && q.endsWith('"') && q.length > 2;
       const term = exact ? q.slice(1, -1) : q;
-      group = group.filter(c =>
+      group = group.filter(c => meaningMode ? meaningMatches(c, term, exact) :
         c.char.includes(term) ||
         (exact
           ? normalizePinyin(c.pinyin) === normalizePinyin(term)
@@ -2248,7 +2263,7 @@ searchToggleBtn.addEventListener('click', () => {
   searchToggleBtn.classList.toggle('active', open);
   document.getElementById('searchHint').style.display = open ? 'block' : 'none';
   if (open) searchInput.focus();
-  else { searchInput.value = ''; state.gridSearch = ''; renderGroups(); }
+  else { searchInput.value = ''; state.gridSearch = ''; resetSearchMode(); renderGroups(); }
 });
 // Collapse the search bar (used when a long-press radical/component filter takes over).
 function closeSearchBar() {
@@ -2257,8 +2272,27 @@ function closeSearchBar() {
   searchToggleBtn.classList.remove('active');
   document.getElementById('searchHint').style.display = 'none';
   searchInput.value = '';
-  state.gridSearch = '';
+  state.gridSearch = ''; resetSearchMode();
 }
+const searchModeBtn = document.getElementById('searchModeBtn');
+// Button label: 'meaning', or 'char' / 'word' depending on the Profile content mode.
+function paintSearchModeBtn() {
+  const b = document.getElementById('searchModeBtn');
+  if (b) b.textContent = state.gridSearchMode === 'meaning' ? 'meaning' : (state.groupsContent === 'characters' ? 'char' : 'word');
+}
+// Closing the search bar always returns to the default 'word' mode.
+function resetSearchMode() {
+  state.gridSearchMode = 'word';
+  paintSearchModeBtn();
+  searchInput.placeholder = t('search.ph');
+}
+searchModeBtn.addEventListener('click', () => {
+  state.gridSearchMode = state.gridSearchMode === 'meaning' ? 'word' : 'meaning';
+  paintSearchModeBtn();
+  searchInput.placeholder = state.gridSearchMode === 'meaning' ? 'Search meaning...' : t('search.ph');
+  renderGroups();
+  searchInput.focus();
+});
 searchInput.addEventListener('input', () => { state.gridSearch = searchInput.value; renderGroups(); });
 searchClear.addEventListener('click', () => { searchInput.value = ''; state.gridSearch = ''; renderGroups(); searchInput.focus(); });
 
@@ -2273,7 +2307,7 @@ function clearGroupFilters() {
   searchToggleBtn.classList.remove('active');
   document.getElementById('searchHint').style.display = 'none';
   searchInput.value = '';
-  state.gridSearch = '';
+  state.gridSearch = ''; resetSearchMode();
   renderGroups();
 }
 setupPullRefresh({
