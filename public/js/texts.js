@@ -1570,10 +1570,37 @@ function setPlaying(el) {
   }
 }
 
+// Removes the saved audio of a deleted text from the `tts` bucket: its manifest and
+// its sentence clips. Clips are shared by content (same voice + rate + sentence), so
+// a clip is kept when another text still contains that sentence.
+async function deleteTextAudio(row) {
+  const paths = [`texts/${row.id}.json`];
+  if (row.audio_url) {
+    const res = await fetch(row.audio_url, { cache: 'no-store' }).catch(() => null);
+    const manifest = res?.ok ? await res.json().catch(() => null) : null;
+    const lines = Array.isArray(manifest?.lines) ? manifest.lines : [];
+    if (lines.length) {
+      // Normalised like the clip text: no whitespace, no "|" markers.
+      const { data: others, error } = await supa.from('texts').select('text').neq('id', row.id);
+      if (error) throw error;   // can't tell what is shared: leave the clips alone
+      const norm = s => String(s || '').replace(/[\s|]+/g, '');
+      const haystack = (others || []).map(o => norm(o.text));
+      for (const ln of lines) {
+        if (!ln.path || !ln.text) continue;
+        if (!haystack.some(h => h.includes(ln.text))) paths.push(ln.path);
+      }
+    }
+  }
+  const unique = [...new Set(paths)];
+  for (let i = 0; i < unique.length; i += 100) {
+    const { error } = await supa.storage.from('tts').remove(unique.slice(i, i + 100));
+    if (error) throw error;
+  }
+}
+
 // Admin: permanently deletes the open text from the database. Its "read" marks go
-// with it (text_progress.text_id is `on delete cascade`). Its audio manifest is
-// removed too; the sentence clips are left alone because they are shared by content
-// (another text can use the same sentence and voice).
+// with it (text_progress.text_id is `on delete cascade`). Its saved audio (manifest
+// and unshared sentence clips) is removed too.
 async function deleteOpenText() {
   const row = TEXTS.find(x => x.id === openId);
   if (!row || !state.isAdmin) return;
@@ -1586,8 +1613,8 @@ async function deleteOpenText() {
     const { data, error } = await supa.from('texts').delete().eq('id', row.id).select('id');
     if (error) throw error;
     if (!data?.length) throw new Error('0 rows deleted (missing delete policy?)');
-    // Best effort: a leftover manifest is harmless (nothing points to it any more).
-    supa.storage.from('tts').remove([`texts/${row.id}.json`]).catch(() => {});
+    // Best effort, in the background: leftover audio is harmless (nothing points to it).
+    deleteTextAudio(row).catch(e => console.warn('text audio cleanup failed:', e));
     TEXTS = TEXTS.filter(x => x.id !== row.id);
     bodyCache.delete(row.id);
     textState.delete(row.id);

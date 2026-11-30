@@ -67,10 +67,12 @@ create policy "texts admin update"
   using (public.is_admin())
   with check (public.is_admin());
 
--- Deleting a text also removes its audio manifest (tts/texts/<id>.json) from Storage.
--- Only that file: the sentence clips (tts/v1/…) are shared between texts and stay.
+-- Deleting a text also removes its audio from Storage: the manifest
+-- (tts/texts/<id>.json) and the sentence clips (tts/v1/…) that no other text uses
+-- (the app checks that before deleting; clips are shared by content).
 drop policy if exists "tts admin delete manifest" on storage.objects;
-create policy "tts admin delete manifest"
+drop policy if exists "tts admin delete audio" on storage.objects;
+create policy "tts admin delete audio"
   on storage.objects for delete
   to authenticated
-  using (bucket_id = 'tts' and name like 'texts/%' and public.is_admin());
+  using (bucket_id = 'tts' and (name like 'texts/%' or name like 'v1/%') and public.is_admin());
