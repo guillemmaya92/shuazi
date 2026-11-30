@@ -1406,6 +1406,16 @@ body.account-open .account-scrim { pointer-events: auto; }
   pointer-events:none;
 }
 .tr-input-field, .tr-edit-banner { pointer-events:auto; }
+/* "New chat": floats at the right edge, just above the composer (shown by JS once a
+   translation exists). Anchored to the composer's top, so it rides above the edit
+   banner / thumbnails too. */
+.tr-newchat {
+  position:absolute; right:0; bottom:calc(100% + 10px);
+  width:44px; height:44px; pointer-events:auto;
+  box-shadow:0 4px 14px rgba(0,0,0,.14);
+}
+.tr-newchat svg { width:19px; height:19px; }
+.tr-newchat[style*="display: none"] { display:none; }
 /* Composer: one row while the text is short (language · textarea · mic/send). Once
    the text nears the controls, JS adds .multiline and it becomes two rows — textarea
    full-width on top, controls below — so writing can continue across the whole line
@@ -1448,28 +1458,9 @@ body.account-open .account-scrim { pointer-events: auto; }
 .tr-input      { grid-area:input; }
 .tr-input-tools { grid-area:tools; display:flex; align-items:center; gap:6px; }
 
-/* Tap effect (ChatGPT-style): a gentle breath (WAAPI, in translator.js) + a soft
-   luminous ripple from the tapped point. The ripple layer clips to the rounded field
-   (separate so the language popover, which opens above, isn't clipped); the content
-   sits above it. Literal rgba (not color-mix) so older Safari renders the glow. */
-.tr-ripple-layer {
-  position:absolute; inset:0; z-index:0; overflow:hidden;
-  border-radius:inherit; pointer-events:none;
-}
 .tr-input-field > .tr-lang-add,
 .tr-input-field > .tr-input,
 .tr-input-field > .tr-input-tools { position:relative; z-index:1; }
-.tr-ripple {
-  position:absolute; border-radius:50%; pointer-events:none;
-  transform:translate(-50%,-50%) scale(.35);
-  background:radial-gradient(circle, rgba(130,175,235,.22), rgba(130,175,235,.05) 38%, transparent 62%);
-  animation:tr-ripple .9s cubic-bezier(.16,1,.3,1) forwards;
-}
-@keyframes tr-ripple {
-  0%   { transform:translate(-50%,-50%) scale(.35); opacity:0; }
-  28%  { opacity:.22; }
-  100% { transform:translate(-50%,-50%) scale(1);  opacity:0; }
-}
 /* Grow while held (press-and-hold), like the bottom tab bar. */
 .tr-input-tools .tr-btn:active:not(:disabled) { transform:scale(1.18); }
 
@@ -1564,7 +1555,7 @@ body.account-open .account-scrim { pointer-events: auto; }
   opacity:0; transition:opacity 150ms ease;
 }
 .tr-input-field:focus-within::before {
-  opacity:1; animation:tr-border-spin 8s linear infinite;
+  opacity:1; animation:tr-border-spin 8s linear 1s infinite;   /* 1s delay: no per-frame repaint while the system Paste callout appears */
 }
 @keyframes tr-border-spin { from { --tr-angle:0deg; } to { --tr-angle:360deg; } }
 .tr-input {
@@ -1578,8 +1569,16 @@ body.account-open .account-scrim { pointer-events: auto; }
   color:var(--txt); -webkit-text-fill-color:var(--txt);
   font:inherit; font-size:1.02rem; line-height:1.45;
   padding:4px 6px; outline:none;
+  touch-action:manipulation;   /* no double-tap-zoom wait on taps */
 }
 .tr-input::placeholder { color:var(--faint); opacity:.6; white-space:nowrap; }
+/* Photos attached: the text field and the mic are off (image XOR text). */
+/* Disabled only while photos are attached: it then shows "Translate the image" as its
+   placeholder, so keep it at normal strength (no dimming). */
+.tr-input:disabled { opacity:1; -webkit-text-fill-color:var(--txt); }
+.tr-input-tools .tr-mic:disabled, .tr-input-tools .tr-img.disabled { background:none; border-color:transparent; opacity:.35; cursor:default; transform:none; }
+/* Empty field: never show a scrollbar (the placeholder is shortened with … in JS). */
+.tr-input:placeholder-shown { overflow:hidden; }
 /* Only genuinely small screens (below any iPhone) shrink the font so the
    placeholder still fits one row; the line-height scales with it, staying centred. */
 @media (max-width:370px) {
@@ -1719,6 +1718,23 @@ body.account-open .account-scrim { pointer-events: auto; }
   .tr-speak:hover { background:color-mix(in srgb, var(--muted) 18%, transparent); }
 }
 
+/* Delete-message button: same neutral ghost look as listen; turns red on hover/press. */
+.tr-del { width:26px; height:26px; }
+.tr-del svg { width:14px; height:14px; }
+/* Always dark red (every state pinned so .tr-btn's green can't leak in). */
+.tr-del { --tr-del-red:color-mix(in srgb, var(--red) 72%, #000); }
+.tr-del,
+.tr-del:hover,
+.tr-del:active,
+.tr-del:focus {
+  background:none; border-color:transparent;
+  color:var(--tr-del-red); -webkit-text-fill-color:var(--tr-del-red);
+}
+.tr-del:active { opacity:.6; }
+@media (hover:hover) and (pointer:fine) {
+  .tr-del:hover { background:color-mix(in srgb, var(--red) 14%, transparent); }
+}
+
 /* Copy button (next to the Hanzi result title) — grey variant.
    It carries the .tr-btn class for layout, but .tr-btn's green hover/active
    fills would otherwise leak in (and stick on touch, where :hover/:active don't
@@ -1791,6 +1807,15 @@ body.account-open .account-scrim { pointer-events: auto; }
 .tr-pop-btn.danger { color:var(--red); }
 .tr-pop-btn.danger:active { background:color-mix(in srgb, var(--red) 18%, transparent); }
 .tr-pop-btn.icon-only { padding:5px 9px; }
+/* Translation-only popover for tokens missing from the dictionary. */
+.tr-gloss-pop {
+  position:fixed; z-index:50; max-width:min(260px, calc(100vw - 16px));
+  background:var(--surf2); color:var(--txt);
+  border:1px solid var(--bdr); border-radius:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.2);
+  padding:6px 12px; font-size:.85rem; line-height:1.4;
+  pointer-events:none;
+}
 .tr-pop-sep { width:1px; background:var(--bdr); margin:4px 0; flex-shrink:0; }
 
 /* The message currently being edited: a fine iOS-style green hairline on its bubble. */
@@ -1798,6 +1823,41 @@ body.account-open .account-scrim { pointer-events: auto; }
   border-color:color-mix(in srgb, var(--green) 60%, transparent);
   box-shadow:0 0 0 .5px color-mix(in srgb, var(--green) 45%, transparent);
 }
+/* "Reading image…" placeholder bubble while the photos are being read. */
+.tr-bubble.tr-bubble-status {
+  font-style:italic;
+  color:var(--faint); -webkit-text-fill-color:var(--faint);
+}
+/* Photos attached to the composer: a row of small thumbnails above the bar. */
+.tr-thumbs { display:flex; gap:8px; margin-bottom:8px; pointer-events:auto; overflow-x:auto; scrollbar-width:none; }
+.tr-thumbs::-webkit-scrollbar { display:none; }
+.tr-thumb { position:relative; flex:0 0 auto; width:52px; height:52px; border-radius:12px; border:1px solid var(--bdr); background:var(--surf2); }
+.tr-thumb img { width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
+.tr-thumb-rm {
+  position:absolute; top:-6px; right:-6px; width:20px; height:20px; padding:0;
+  display:grid; place-items:center; border-radius:50%;
+  background:var(--surf2); border:1px solid var(--bdr); color:var(--txt); cursor:pointer;
+}
+.tr-thumb-rm svg { width:10px; height:10px; }
+/* The image "button" is a <label> holding a real file input stretched over it
+   (transparent, not display:none), so the native tap opens the picker. */
+.tr-img { position:relative; overflow:hidden; cursor:pointer; }
+.tr-img-file {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0;
+  opacity:0; cursor:pointer; font-size:0; border:0;
+}
+.tr-img.disabled .tr-img-file { cursor:default; }/* Image button: same shape as the mic but grey (it follows .tr-mic, so pin the colours). */
+.tr-img,
+.tr-img:hover,
+.tr-img:active,
+.tr-img:focus,
+.tr-img.has-images {
+  color:var(--muted); -webkit-text-fill-color:var(--muted);
+}
+@media (hover:hover) and (pointer:fine) {
+  .tr-img:hover { background:color-mix(in srgb, var(--muted) 18%, transparent); }
+}
+
 /* Edit-mode banner pinned above the composer — iOS Messages "edit" styling:
    a soft tinted card with a rounded accent bar and a tappable Cancel pill. */
 .tr-edit-banner {
@@ -1826,7 +1886,16 @@ body.account-open .account-scrim { pointer-events: auto; }
   padding:0 2px;
 }
 
-.tr-result { display:flex; flex-wrap:wrap; gap:8px; }
+/* Result of a Chinese translation: the Texts reader look (tx-* styles). */
+.tr-reader-bar { display:flex; justify-content:flex-end; align-items:center; gap:8px; }
+.tr-section:has(.tr-reader) { gap:0; }
+.tr-section:has(.tr-reader) > .tr-zh-actions { margin-top:1px; }
+.tr-result.tr-reader { padding:2px 2px 0; user-select:none; -webkit-user-select:none; }
+.tr-result.tr-reader p { margin:0; text-indent:0; font-family:-apple-system,'Helvetica Neue',sans-serif; font-size:1.25rem; line-height:2.2; font-weight:400; letter-spacing:normal; }
+/* Pinyin keeps its Texts size (.44em of 1.15rem) while the hanzi are a bit larger. */
+.tr-result.tr-reader .tx-p { font-size:.506rem; }
+.tr-result.tr-reader .tx-w, .tr-result.tr-reader .tx-u { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.tr-result.tr-reader .tr-gloss { min-height:1.2em; margin-top:2px; font-size:.72rem; color:var(--faint); }
 .tr-token {
   position:relative;
   background:var(--surf); border:1px solid var(--bdr); border-radius:12px;
@@ -1852,7 +1921,7 @@ body.account-open .account-scrim { pointer-events: auto; }
 .tr-token.speaking {
   background:color-mix(in srgb, var(--green) 12%, var(--surf));
 }
-.tr-token.speaking::before { opacity:1; animation:tr-border-spin 8s linear infinite; }
+.tr-token.speaking::before { opacity:1; animation:tr-border-spin 8s linear 1s infinite;   /* 1s delay: no per-frame repaint while the system Paste callout appears */ }
 /* The selected word keeps a static gradient border (same as the input box).
    Drop the grey base border so only the thin gradient ring shows. */
 .tr-token.selected { border-color:transparent; }

@@ -371,9 +371,13 @@
           </div>
         </div>
         <div class="hdr-stats">
-          <button class="icon-btn" id="trNewChat" aria-label="New chat">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
-          </button>
+            <button class="icon-btn js-tr-st" type="button" aria-label="Color words by progress" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>
+            </button>
+            <button class="icon-btn js-tr-py" type="button" aria-label="Show pinyin" aria-pressed="false"></button>
+            <button class="icon-btn js-tr-hl" type="button" aria-label="Underline words by HSK level" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M4 21h16"/></svg>
+            </button>
           <button class="icon-btn" id="themeBtnT" aria-label="Theme">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           </button>
@@ -419,27 +423,31 @@
               <button class="tr-btn tr-speak js-speak" aria-label="Listen" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
               </button>
+              <button class="tr-btn tr-del js-del" aria-label="Delete message" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
             </div>
           </div>
           <div class="tr-section">
             <div class="tr-result js-result"></div>
-            <div class="tr-zh-actions">
-              <button class="tr-eye js-eye" aria-label="Show all meanings" type="button">
-                <svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-                <svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
           </div>
         </div>
       </template>
       <!-- ChatGPT-style composer pinned to the bottom -->
       <div class="tr-composer">
+        <button class="icon-btn tr-newchat" id="trNewChat" aria-label="New chat" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          </button>
         <div class="tr-input-field">
           <button id="trLang" class="tr-lang-add" type="button" aria-label="Output language">
             <span id="trLangCode">zh</span>
           </button>
           <textarea id="trInput" class="tr-input" rows="1" placeholder="Type in any language..." data-i18n-ph="tr.placeholder" autocomplete="off" autocorrect="on" spellcheck="true"></textarea>
           <div class="tr-input-tools">
+            <label id="trImg" class="tr-btn tr-mic tr-img">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+              <input id="trImgInput" class="tr-img-file" type="file" accept="image/*" multiple aria-label="Add image" data-i18n-aria="tr.imageAria">
+            </label>
             <button id="trMic" class="tr-btn tr-mic" aria-label="Dictate" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>
               <span class="audio-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>

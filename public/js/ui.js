@@ -127,11 +127,13 @@ function paintGroupsAddBtn() {
 }
 
 // Meaning search: case-insensitive match against meaning (and meaning_es when present).
+// Accents are ignored on both sides ("cancion" finds "canción", "café" finds "cafe").
+const foldAccents = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function meaningMatches(item, term, exact) {
-  const tl = term.toLowerCase();
+  const tl = foldAccents(term);
   return [item.meaning, item.meaning_es].some(m => {
     if (!m) return false;
-    const ml = String(m).toLowerCase();
+    const ml = foldAccents(String(m));
     return exact ? ml.split(/[;,/]\s*/).some(p => p.trim() === tl) : ml.includes(tl);
   });
 }
@@ -2278,18 +2280,20 @@ const searchModeBtn = document.getElementById('searchModeBtn');
 // Button label: 'meaning', or 'char' / 'word' depending on the Profile content mode.
 function paintSearchModeBtn() {
   const b = document.getElementById('searchModeBtn');
-  if (b) b.textContent = state.gridSearchMode === 'meaning' ? 'meaning' : (state.groupsContent === 'characters' ? 'char' : 'word');
+  const meaning = state.gridSearchMode === 'meaning';
+  if (b) b.textContent = t(meaning ? 'search.modeMeaning' : (state.groupsContent === 'characters' ? 'search.modeChar' : 'search.modeWord'));
+  // Placeholder follows the mode (and the language: a language switch re-renders the groups).
+  const si = document.getElementById('searchInput');   // by id: may run before the module-level consts
+  if (si) si.placeholder = t(meaning ? 'search.phMeaning' : 'search.ph');
 }
 // Closing the search bar always returns to the default 'word' mode.
 function resetSearchMode() {
   state.gridSearchMode = 'word';
   paintSearchModeBtn();
-  searchInput.placeholder = t('search.ph');
 }
 searchModeBtn.addEventListener('click', () => {
   state.gridSearchMode = state.gridSearchMode === 'meaning' ? 'word' : 'meaning';
   paintSearchModeBtn();
-  searchInput.placeholder = state.gridSearchMode === 'meaning' ? 'Search meaning...' : t('search.ph');
   renderGroups();
   searchInput.focus();
 });

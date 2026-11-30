@@ -1,6 +1,6 @@
 /* ── TRANSLATOR ──
    Translates any language to Chinese — DeepSeek via a Supabase Edge Function
-   (which proxies OpenRouter, keeping the key server-side) — then segments the
+   (which calls the official DeepSeek API, keeping the key server-side) — then segments the
    result into words with pinyin (pinyin-pro). The heavy library is loaded
    lazily the first time the tab is opened so it never sits on the critical
    path. */
@@ -9,6 +9,7 @@ import { SUPA_URL, SUPA_KEY, supa } from './config.js';
 import { state } from './state.js';
 import { t, applyStaticTranslations } from './i18n.js';
 import { setupPullRefresh } from './pull-refresh.js';
+import { openWordModal, openModal } from './ui.js';
 
 const PUNCT_RE   = /^[\s\p{P}]+$/u;
 const CJK_RE     = /[㐀-鿿豈-﫿]/;     // han characters
@@ -53,10 +54,10 @@ function ensureLibs() {
   return libsPromise;
 }
 
-// DeepSeek via the Supabase Edge Function (proxies OpenRouter server-side).
+// DeepSeek via the Supabase Edge Function (calls the DeepSeek API server-side).
 // DeepSeek detects the source language itself. For Chinese ('zh') it returns the
-// translation already segmented into word tokens, each with a per-word gloss in the
-// app's language; for other targets it returns just the translation (tokens null).
+// translation already segmented into word tokens, each with per-word glosses in both
+// English and Spanish ({ zh, en, es }); for other targets it returns just the translation (tokens null).
 // Resolves to { translation, tokens } — tokens may be null.
 // A result only counts as a real translation if it actually looks like one, so a
 // model that echoes/garbles the input (e.g. returning the source words in the token
@@ -71,14 +72,14 @@ function isValidTranslation(out, text, target) {
 }
 
 // One round-trip to the translator Edge Function, returning { translation, tokens }.
-async function requestTranslation(text, target, gloss) {
+async function requestTranslation(text, target) {
   const response = await fetch(`${SUPA_URL}/functions/v1/translator`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${SUPA_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ text, target, gloss }),
+    body: JSON.stringify({ text, target }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -109,12 +110,10 @@ async function translate(text, target) {
   // Only short-circuit when the text is already in the requested language.
   if (target === 'zh' && CJK_RE.test(text)) return { translation: text, tokens: null };
 
-  // Per-word glosses (Chinese mode) are written in the app's UI language.
-  const gloss = state.lang === 'es' ? 'es' : 'en';
-
-  // Cache identical inputs in localStorage — repeats return instantly. The key
-  // includes the gloss language for Chinese, whose tokens depend on it.
-  const cacheKey = target === 'zh' ? `tr:${target}:${gloss}:${text}` : `tr:${target}:${text}`;
+  // Cache identical inputs in localStorage — repeats return instantly. Chinese uses a
+  // versioned key: its tokens now carry both EN and ES glosses, which older cached
+  // entries (a single gloss in one language) don't have.
+  const cacheKey = target === 'zh' ? `tr:zh2:${text}` : `tr:${target}:${text}`;
   try {
     const hit = localStorage.getItem(cacheKey);
     if (hit) return JSON.parse(hit);
@@ -124,7 +123,7 @@ async function translate(text, target) {
   // the input rather than a translation) is retried once before surfacing an error.
   let result = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await requestTranslation(text, target, gloss);
+    const r = await requestTranslation(text, target);
     if (isValidTranslation(r.translation, text, target)) { result = r; break; }
   }
   if (!result) throw new Error(t('tr.invalid'));
@@ -134,6 +133,52 @@ async function translate(text, target) {
   return result;
 }
 
+// ── Reading text from photos ──
+const MAX_IMAGES = 5;        // must match the image-text Edge Function
+const IMG_MAX_SIDE = 1600;   // longest side sent to the server (px)
+const IMG_QUALITY = 0.8;
+
+// Downscale + re-encode a photo so phone pictures stay well under the size limit.
+async function fileToDataUrl(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, IMG_MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close?.();
+  return canvas.toDataURL('image/jpeg', IMG_QUALITY);
+}
+
+// A valid access token (refreshed when expired or about to be), or null if signed out.
+async function accessToken() {
+  let { data: { session } } = await supa.auth.getSession();
+  if (!session) return null;
+  if ((session.expires_at ?? 0) * 1000 - Date.now() < 60_000) {
+    const { data } = await supa.auth.refreshSession();
+    session = data?.session || session;
+  }
+  return session.access_token;
+}
+
+// Sends the photos to the image-text Edge Function; resolves to the text they contain.
+async function extractImageText(dataUrls) {
+  const token = await accessToken();
+  if (!token) throw new Error(t('tr.imageSignIn'));
+  const res = await fetch(`${SUPA_URL}/functions/v1/image-text`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}`, 'apikey': SUPA_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ images: dataUrls }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.text) {
+    throw new Error(data.error ? `${data.error}${data.detail ? ': ' + data.detail : ''}` : 'Image function ' + res.status);
+  }
+  return data.text;
+}
 // Chat history: each entry is a whole conversation (a list of translations)
 // shown as a single Recents / Pinned item. Guests keep it in localStorage;
 // signed-in users in Supabase. Same row shape in both:
@@ -410,6 +455,56 @@ export async function speak(text, onState, onAudio, opts = {}) {
   }
 }
 
+// Reads a Chinese translation aloud while lighting up the word being spoken (the
+// same .tx-playing colour as the Texts reader). Progress follows the real audio
+// position; the Web Speech fallback has no progress events, so it is estimated.
+function speakHighlighted(text, resultEl, cb) {
+  const units = [...resultEl.querySelectorAll('.tx-w, .tx-u')];
+  const para = resultEl.querySelector('p');
+  // Each word weighs its character count; punctuation / Latin runs are short pauses.
+  const starts = [];
+  let total = 0;
+  for (const node of para ? para.childNodes : []) {
+    if (node.nodeType === 1) { starts.push(total); total += [...(node.dataset.w || '')].length; }
+    else total += [...node.textContent.replace(/\s+/g, '')].length * 0.6;
+  }
+  if (!units.length || !total) { speak(text, cb); return; }
+  starts.forEach((s, i) => { starts[i] = s / total; });
+
+  let raf = 0, audio = null, fallback = false, t0 = 0, shown = -1, lit = false, ended = false;
+  const setPlaying = el => {
+    resultEl.querySelectorAll('.tx-playing').forEach(x => { if (x !== el) x.classList.remove('tx-playing'); });
+    el?.classList.add('tx-playing');
+  };
+  const tick = () => {
+    const dur = audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : total * 0.27;
+    const cur = audio ? audio.currentTime : (performance.now() - t0) / 1000;
+    const pr = Math.min(0.999, Math.max(0, cur / dur));
+    let idx = 0;
+    for (let i = 0; i < starts.length; i++) if (starts[i] <= pr) idx = i;
+    if (idx !== shown) { shown = idx; setPlaying(units[idx]); }
+    raf = requestAnimationFrame(tick);
+  };
+  const begin = () => {
+    if (lit || ended) return;
+    lit = true; t0 = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const stop = () => {
+    ended = true;
+    cancelAnimationFrame(raf);
+    audio?.removeEventListener('playing', begin);
+    setPlaying(null);
+  };
+  speak(text, on => {
+    cb?.(on);
+    if (!on) stop();
+    else if (fallback) begin();   // Web Speech: this is the voice really starting
+  }, a => {
+    if (a) { audio = a; a.addEventListener('playing', begin); }
+    else   { audio = null; fallback = true; }
+  });
+}
 // Speaks non-Chinese translations with the browser's Web Speech in the given
 // locale (cloud TTS is Chinese-only). Picks a voice matching the language when the
 // OS provides one, else lets the engine choose. `onState` toggles UI feedback.
@@ -538,10 +633,8 @@ function indexOfSeq(hay, needle, from) {
   return -1;
 }
 
-// Normalises the server tokens ({ zh, gloss }) into the render shape, computing
-// pinyin per word locally. `gloss` is the literal per-word meaning (in the app's
-// language) shown as a legend. Falls back to the legacy `en` key so tokens saved by
-// older builds (in history / the localStorage cache) still show their glosses.
+// Normalises the server tokens ({ zh, en, es }) into the render shape, computing
+// pinyin per word locally. `en` / `es` are the literal per-word meanings.
 //
 // Pinyin is read from the whole-sentence pinyin (aligning each token to its place
 // in `zhText`) rather than per isolated token, so polyphonic characters get their
@@ -556,7 +649,10 @@ function tokensFromServer(tokens, zhText = '') {
       const origin = t.zh;
       const latin = !CJK_RE.test(origin) && WORD_RE.test(origin);
       const punct = !latin && PUNCT_RE.test(origin);
-      const gloss = typeof t.gloss === 'string' ? t.gloss : (typeof t.en === 'string' ? t.en : '');
+      // New tokens carry both `en` and `es`. Legacy tokens only have `en` (older
+      // builds) or a `gloss` in an unknown language, which is ignored.
+      const en = typeof t.en === 'string' ? t.en : '';
+      const es = typeof t.es === 'string' ? t.es : '';
       let result = '';
       if (!latin && !punct) {
         const oc = [...origin];
@@ -569,7 +665,7 @@ function tokensFromServer(tokens, zhText = '') {
           result = pinyin(origin);   // no sentence context available — isolated reading
         }
       }
-      return { origin, result, en: gloss, latin, punct };
+      return { origin, result, en, es, latin, punct };
     });
 }
 
@@ -597,36 +693,173 @@ function tokensFromSegment(zhText) {
   return merged;
 }
 
-function renderTokens(zhText, tokens, resultEl) {
-  resultEl.innerHTML = '';
-  const list = (tokens && tokens.length) ? tokensFromServer(tokens, zhText) : tokensFromSegment(zhText);
+// ── Reader-style result (same look as the Texts reader) ──────────────────────
+// Three display toggles, shared by every message and persisted separately from
+// the Texts reader's: pinyin above the words, underline by HSK level, and a
+// background for known / review words. All three start off.
+const readPref = (k, dflt) => { try { const v = localStorage.getItem(k); return v == null ? dflt : v === '1'; } catch { return dflt; } };
+const trPrefs = {
+  py: readPref('shuazi-tr-py', false),
+  hl: readPref('shuazi-tr-hl', false),
+  st: readPref('shuazi-tr-st', false),
+};
+const EYE_ON  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
-  for (const seg of list) {
-    const isPunct = !seg.latin && (seg.punct ?? PUNCT_RE.test(seg.origin));
-    const hasGloss = !isPunct && !!seg.en;
-    const el = document.createElement('div');
-    el.className = 'tr-token' + (isPunct ? ' punct' : '');
-    const py  = seg.latin || isPunct ? '' : seg.result;
-    const en  = hasGloss ? `<span class="en">${escapeHtml(seg.en)}</span>` : '';
-    el.innerHTML = `<span class="py">${py}</span><span class="zh">${escapeHtml(seg.origin)}</span>${en}`;
-    // Tap a (non-punctuation) token to hear that word. The English gloss is
-    // shown only via the eye toggle in the section header.
-    if (!isPunct) {
-      el.addEventListener('click', () => {
-        // Mark the word (gradient border) only while it plays; clear it once the
-        // audio ends so nothing stays highlighted afterwards.
-        resultEl.querySelectorAll('.tr-token.selected').forEach(t => t.classList.remove('selected'));
-        el.classList.add('selected');
-        speak(seg.origin, on => {
-          el.classList.toggle('speaking', on);
-          if (!on) el.classList.remove('selected');
-        });
-      });
-    }
-    resultEl.appendChild(el);
+function readerClass() {
+  return 'texts-reader tr-reader' + (trPrefs.hl ? '' : ' tx-off') + (trPrefs.py ? ' tx-py' : '') + (trPrefs.st ? ' tx-st' : '');
+}
+
+// Syncs every message's reader classes and toggle buttons with trPrefs.
+function applyReaderPrefs(root = document) {
+  root.querySelectorAll('.tr-reader').forEach(el => {
+    el.classList.toggle('tx-off', !trPrefs.hl);
+    el.classList.toggle('tx-py', trPrefs.py);
+    el.classList.toggle('tx-st', trPrefs.st);
+  });
+  root.querySelectorAll('.js-tr-py').forEach(b => { b.innerHTML = trPrefs.py ? EYE_ON : EYE_OFF; });
+  for (const k of ['py', 'hl', 'st']) {
+    root.querySelectorAll('.js-tr-' + k).forEach(b => {
+      b.classList.toggle('active', trPrefs[k]);
+      b.setAttribute('aria-pressed', String(trPrefs[k]));
+    });
   }
 }
 
+function wireReaderBar(msg) {
+  for (const k of ['py', 'hl', 'st']) {
+    msg.querySelector('.js-tr-' + k)?.addEventListener('click', () => {
+      trPrefs[k] = !trPrefs[k];
+      try { localStorage.setItem('shuazi-tr-' + k, trPrefs[k] ? '1' : '0'); } catch { /* ignore */ }
+      applyReaderPrefs();
+    });
+  }
+}
+
+// word → dictionary row (for the HSK level), cached per loaded WORDS array.
+let wordMap = null, wordMapSrc = null;
+function lookupWord(w) {
+  const src = state.WORDS;
+  if (!src?.length) return null;
+  if (wordMapSrc !== src) {
+    wordMap = new Map();
+    wordMapSrc = src;
+    for (const r of src) if (r.word && !wordMap.has(r.word)) wordMap.set(r.word, r);
+  }
+  return wordMap.get(w) || null;
+}
+
+// char → character row (for the HSK level), cached per loaded CHARACTERS array.
+let charMap = null, charMapSrc = null;
+function lookupChar(c) {
+  const src = state.CHARACTERS;
+  if (!src?.length) return null;
+  if (charMapSrc !== src) {
+    charMap = new Map();
+    charMapSrc = src;
+    for (const r of src) if (r.char && !charMap.has(r.char)) charMap.set(r.char, r);
+  }
+  return charMap.get(c) || null;
+}
+
+// One character with its pinyin floating above it (same markup as the Texts reader).
+const charHTML = (ch, py) => `<span class="tx-c">${escapeHtml(ch)}<span class="tx-p" aria-hidden="true">${escapeHtml(py)}</span></span>`;
+
+// Pinyin goes one syllable per character when the counts match; otherwise it is
+// centred over the whole word.
+function wordBodyHTML(text, py) {
+  const chars = [...text];
+  const syl = String(py ?? '').trim().split(/\s+/).filter(Boolean);
+  if (chars.length > 1 && syl.length === chars.length) return chars.map((c, i) => charHTML(c, syl[i])).join('');
+  return charHTML(text, py ?? '');
+}
+
+function renderTokens(zhText, tokens, resultEl) {
+  const list = (tokens && tokens.length) ? tokensFromServer(tokens, zhText) : tokensFromSegment(zhText);
+
+  const html = list.map(seg => {
+    const isPunct = !seg.latin && (seg.punct ?? PUNCT_RE.test(seg.origin));
+    if (isPunct || seg.latin) return escapeHtml(seg.origin);
+    // Dictionary word first; otherwise a single character from the character set,
+    // so HSK underline and known / review background apply to it as well.
+    const row   = lookupWord(seg.origin) || lookupChar(seg.origin);
+    const known = state.known?.has(seg.origin) ? ' tx-known' : state.unknown?.has(seg.origin) ? ' tx-review' : '';
+    const attrs = `data-w="${escapeHtml(seg.origin)}" data-py="${escapeHtml(seg.result || '')}" data-g-en="${escapeHtml(seg.en || '')}" data-g-es="${escapeHtml(seg.es || '')}"`;
+    if (row) {
+      return `<span class="tx-w tx-h${row.hsk ?? 0}${known}" ${attrs}><span class="tx-b">${wordBodyHTML(seg.origin, seg.result)}</span></span>`;
+    }
+    return `<span class="tx-u" ${attrs}>${wordBodyHTML(seg.origin, seg.result)}</span>`;
+  }).join('');
+
+  resultEl.className = 'tr-result js-result ' + readerClass();
+  resultEl.innerHTML = `<p>${html}</p>`;
+
+  // Tap a word to open its detail sheet (same one as in Texts / Groups). Words not
+  // in the dictionary fall back to the character sheet when they are one character.
+  resultEl.addEventListener('click', e => {
+    const el = e.target.closest('.tx-w, .tx-u');
+    if (!el) return;
+    const w = el.dataset.w;
+    const word = lookupWord(w);
+    if (word) { openWordModal(word); return; }
+    // Not a word: try the character sheet (single characters only).
+    const ch = state.CHARACTERS?.find(c => c.char === w);
+    if (ch) { openModal(ch); return; }
+    // Neither a word nor a character: show just the translation, no modal.
+    e.stopPropagation();
+    showGlossPop(el, w, { en: el.dataset.gEn, es: el.dataset.gEs });
+  });}
+
+// Small popover with only the translation of a word that isn't in the dictionary.
+let glossPop = null;
+function closeGlossPop() {
+  if (!glossPop) return;
+  const pop = glossPop;
+  glossPop = null;
+  document.removeEventListener('click', closeGlossPop);
+  window.removeEventListener('scroll', closeGlossPop, { capture: true });
+  window.removeEventListener('resize', closeGlossPop);
+  pop.remove();
+}
+// Shows the word's translation in the profile's current language (state.lang), read
+// from the glosses saved in the token JSON ({ en, es }). Only for older saved
+// messages that lack that language is it fetched (and cached) via the translator.
+function showGlossPop(anchor, word, glosses = {}) {
+  const sameAnchor = glossPop && glossPop._anchor === anchor;
+  closeGlossPop();
+  if (sameAnchor) return;
+  const pop = document.createElement('div');
+  pop.className = 'tr-gloss-pop';
+  pop._anchor = anchor;
+  document.body.appendChild(pop);
+  glossPop = pop;
+
+  const own = state.lang === 'es' ? 'es' : 'en';
+  const vals = { [own]: glosses[own] || '' };
+
+  const render = () => {
+    pop.textContent = vals[own] || '…';
+    const r = anchor.getBoundingClientRect();
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+    const top = r.top - ph - 8 >= 8 ? r.top - ph - 8 : r.bottom + 8;
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  };
+  render();
+
+  if (!vals[own]) {
+    translate(word, own)
+      .then(r => { vals[own] = r.translation; })
+      .catch(() => { vals[own] = '—'; })
+      .finally(() => { if (glossPop === pop) render(); });
+  }
+  setTimeout(() => {
+    document.addEventListener('click', closeGlossPop);
+    window.addEventListener('scroll', closeGlossPop, { capture: true, passive: true });
+    window.addEventListener('resize', closeGlossPop);
+  }, 0);
+}
 let wired = false;
 
 // Wires the DOM once and kicks off the lazy library load. Safe to call on
@@ -653,6 +886,9 @@ export function initTranslator() {
   if (wired) return;
   wired = true;
 
+  wireReaderBar(document);
+  applyReaderPrefs();
+
   // Scroll to the newest message (bottom of the conversation).
   const scrollToBottom = () => requestAnimationFrame(() => { scrollEl.scrollTop = scrollEl.scrollHeight; });
 
@@ -664,15 +900,31 @@ export function initTranslator() {
   // When set, the next submit re-translates and replaces this message in place
   // instead of appending a new one: { el: the .tr-message node, target }.
   let editing = null;
+  // Photos attached to the composer, sent with the next message: [{ id, dataUrl }].
+  let images = [];
+  let imgSeq = 0;
 
-  // "New chat" only makes sense once there's something to clear — a message on
-  // screen or text being typed. Hidden on an empty, fresh chat.
+  // "New chat" only shows once a translation exists in the chat (floats above the bar).
   const syncNewChatBtn = () => {
+    syncInputMode();
     if (!newChatBtn) return;
-    const hasContent = conversationEl.children.length > 0 || input.value.trim() !== '';
+    const hasContent = !!conversationEl.querySelector('.tr-section');   // a finished translation exists
     newChatBtn.style.display = hasContent ? '' : 'none';
   };
 
+  // Image XOR text: with photos attached the text field (and the mic) are off; with
+  // text typed, the image button is off.
+  const syncInputMode = () => {
+    const hasImgs = images.length > 0;
+    input.disabled = hasImgs;
+    const mic = document.getElementById('trMic');
+    if (mic) mic.disabled = hasImgs;
+    const imgB = document.getElementById('trImg');
+    const off = !hasImgs && input.value.trim() !== '';
+    const fileIn = document.getElementById('trImgInput');
+    if (fileIn) fileIn.disabled = off;
+    imgB?.classList.toggle('disabled', off);
+  };
   // Starts a fresh conversation: clears the on-screen messages and the input.
   // The previous chat is already saved, so it just becomes a Recents entry.
   function newChat() {
@@ -683,6 +935,8 @@ export function initTranslator() {
     chatId = null;
     messages = [];
     editing = null;
+    images = [];
+    paintThumbs();
     if (editBanner) editBanner.style.display = 'none';
     autoGrow(); syncCount(); syncNewChatBtn(); updateComposerMode();
   }
@@ -770,7 +1024,6 @@ export function initTranslator() {
     const resultEl   = msg.querySelector('.js-result');
     const speakBtn   = msg.querySelector('.js-speak');
     const copyBtn    = msg.querySelector('.js-copy');
-    const eyeBtn     = msg.querySelector('.js-eye');
 
     originalEl.textContent = original;
     zhLineEl.textContent   = translation;
@@ -782,6 +1035,14 @@ export function initTranslator() {
 
     if (isZh) {
       renderTokens(translation, tokens, resultEl);
+      // Show the translation once: the tokenized text is the visible copy. The plain
+      // line stays in the DOM (hidden) as the source for copy / listen, and its
+      // action buttons move under the tokenized text.
+      const plainSection = zhLineEl.closest('.tr-section');
+      const actions = plainSection.querySelector('.tr-zh-actions');
+      zhLineEl.style.display = 'none';
+      resultEl.closest('.tr-section').appendChild(actions);
+      plainSection.style.display = 'none';
     } else {
       // Plain translation: drop the tokenized block (there's no title to relabel).
       resultEl.closest('.tr-section')?.remove();
@@ -791,12 +1052,15 @@ export function initTranslator() {
     if (canSpeak) {
       speakBtn.addEventListener('click', () => {
         const cb = on => speakBtn.classList.toggle('playing', on);
-        if (isZh) speak(zhLineEl.textContent, cb);
+        if (isZh) speakHighlighted(zhLineEl.textContent, resultEl, cb);
         else      speakInLang(zhLineEl.textContent, (TR_LANGS[target] || TR_LANGS.zh).speech, cb);
       });
     } else {
       speakBtn.style.display = 'none';
     }
+
+    // Delete just this message (the rest of the chat stays).
+    msg.querySelector('.js-del')?.addEventListener('click', () => deleteMessage(msg));
 
     // Copy the Hanzi translation to the clipboard, with a brief checkmark.
     let copiedTimer = null;
@@ -810,18 +1074,7 @@ export function initTranslator() {
       copiedTimer = setTimeout(() => copyBtn.classList.remove('copied'), 600);
     });
 
-    // The eye reveals / hides every English gloss in this message at once; hide
-    // it entirely when there are no glosses to reveal.
-    if (resultEl.querySelector('.en')) {
-      eyeBtn.addEventListener('click', () => {
-        const showing = eyeBtn.classList.toggle('showing');
-        resultEl.querySelectorAll('.tr-token').forEach(t => {
-          if (t.querySelector('.en')) t.classList.toggle('revealed', showing);
-        });
-      });
-    } else {
-      eyeBtn.style.display = 'none';
-    }
+    applyReaderPrefs(msg);
 
     return msg;
   }
@@ -950,6 +1203,8 @@ export function initTranslator() {
 
   // Load a sent message's text back into the composer to be corrected and re-sent.
   function startEdit(msgEl, original, target) {
+    images = [];
+    paintThumbs();
     editing = { el: msgEl, target };
     conversationEl.querySelectorAll('.tr-message.editing').forEach(m => m.classList.remove('editing'));
     msgEl.classList.add('editing');
@@ -998,7 +1253,8 @@ export function initTranslator() {
 
   async function handleSubmit() {
     const text = input.value.trim();
-    if (!text) return;
+    const imgs = images;
+    if (!text && !imgs.length) return;
     const editCtx = editing;   // capture: this submit is an edit iff set
     emptyEl.style.display = 'none';
     button.disabled = true;
@@ -1007,12 +1263,16 @@ export function initTranslator() {
     input.value = '';
     editing = null;
     editBanner.style.display = 'none';
+    images = [];
+    paintThumbs();
     autoGrow(); syncCount(); updateComposerMode();
 
     // Show the sent message instantly with thinking dots where the translation
     // will go: an edit swaps it into the edited slot, a new send appends it.
     const idx = editCtx ? [...conversationEl.children].indexOf(editCtx.el) : -1;
-    const pendingEl = makePendingEl(text);
+    const pendingEl = makePendingEl(text || t('tr.reading'));
+    // Photos only: the bubble is a status ("Reading image…"), not the user's text.
+    if (!text) pendingEl.querySelector('.js-original')?.classList.add('tr-bubble-status');
     if (editCtx && idx >= 0) {
       conversationEl.replaceChild(pendingEl, editCtx.el);
     } else {
@@ -1025,12 +1285,19 @@ export function initTranslator() {
       const target = editCtx ? editCtx.target : trTarget;
       // pinyin-pro is only needed for the Chinese (tokenized) path.
       if (target === 'zh') await ensureLibs();
-      const { translation: zh, tokens } = await translate(text, target);
+      // Photos: a vision model reads their text first, then DeepSeek translates it like typed text.
+      let source = text;
+      if (imgs.length) {
+        const read = await extractImageText(imgs.map(i => i.dataUrl));
+        source = [text, read].filter(Boolean).join('\n');
+      }
+      const { translation: zh, tokens } = await translate(source, target);
       // Skip if the pending message was cleared meanwhile (e.g. a new chat opened).
       if (!pendingEl.parentNode) return;
-      const row = { source_text: text, translation: zh, tokens: tokens ?? null, target };
+      const row = { source_text: source, translation: zh, tokens: tokens ?? null, target };
       // Replace the dots with the resolved translation, in the same slot and state.
-      conversationEl.replaceChild(buildMessageEl(text, zh, tokens, target), pendingEl);
+      conversationEl.replaceChild(buildMessageEl(source, zh, tokens, target), pendingEl);
+      syncNewChatBtn();   // the first finished translation reveals the New chat button
       if (editCtx && idx >= 0) messages[idx] = row; else messages.push(row);
       if (!editCtx) scrollToBottom();
       // Append to the current chat and save the whole conversation as one entry.
@@ -1115,38 +1382,129 @@ export function initTranslator() {
   updateComposerMode();   // start in single-row for the empty chat
   window.addEventListener('resize', updateComposerMode);
 
+  // ── PLACEHOLDER ELLIPSIS ──
+  // A textarea can't clip its placeholder with "…", so when the placeholder doesn't
+  // fit the single row it is shortened here (measured with the same hidden mirror).
+  let fittedPh = null;
+  const fitPlaceholder = () => {
+    const full = t(images.length ? 'tr.imagePh' : 'tr.placeholder');   // photos attached: "Translate the image"
+    const iCS = getComputedStyle(input);
+    const avail = input.clientWidth - parseFloat(iCS.paddingLeft) - parseFloat(iCS.paddingRight);
+    if (avail <= 0) return;
+    measurer.style.fontFamily    = iCS.fontFamily;
+    measurer.style.fontSize      = iCS.fontSize;
+    measurer.style.fontWeight    = iCS.fontWeight;
+    measurer.style.letterSpacing = iCS.letterSpacing;
+    const width = s => { measurer.textContent = s; return measurer.offsetWidth; };
+    let out = full;
+    if (width(full) > avail) {
+      const chars = [...full];
+      let lo = 0, hi = chars.length;   // longest prefix whose "prefix…" still fits
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (width(chars.slice(0, mid).join('').trimEnd() + '…') <= avail) lo = mid; else hi = mid - 1;
+      }
+      out = chars.slice(0, lo).join('').trimEnd() + '…';
+    }
+    if (input.placeholder !== out) { fittedPh = out; input.placeholder = out; }
+  };
+  new ResizeObserver(fitPlaceholder).observe(input);
+  // A language switch rewrites the placeholder with the full text: fit it again.
+  new MutationObserver(() => { if (input.placeholder !== fittedPh) fitPlaceholder(); })
+    .observe(input, { attributes: true, attributeFilter: ['placeholder'] });
+  fitPlaceholder();
   wireMic(input, () => { updateComposerMode(); autoGrow(); syncCount(); syncNewChatBtn(); });
 
-  // ── TAP EFFECT (ChatGPT-style: soft & sophisticated) ──
-  // Every tap on the bar makes it breathe (a barely-there scale, no overshoot) and
-  // sends a soft luminous bloom out from the touch point. One-shot, replays per tap.
-  const rippleLayer = document.createElement('div');
-  rippleLayer.className = 'tr-ripple-layer';
-  rippleLayer.setAttribute('aria-hidden', 'true');
-  inputField.appendChild(rippleLayer);
-  inputField.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;   // buttons have their own feedback
+  // ── IMAGES ──
+  // The button left of the mic attaches 1 to 5 photos. Thumbnails sit above the bar;
+  // on send, the `image-text` Edge Function reads their text and DeepSeek translates it.
+  const imgBtn   = document.getElementById('trImg');
+  const thumbsEl = document.createElement('div');
+  thumbsEl.className = 'tr-thumbs';
+  thumbsEl.style.display = 'none';
+  composerEl?.insertBefore(thumbsEl, inputField);
 
-    // Gentle breath — subtle, smooth, no overshoot.
-    inputField.animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.015)', offset: .5 }, { transform: 'scale(1)' }],
-      { duration: 540, easing: 'cubic-bezier(.4,0,.2,1)' }
-    );
+  function paintThumbs() {
+    thumbsEl.innerHTML = '';
+    images.forEach(im => {
+      const item = document.createElement('div');
+      item.className = 'tr-thumb';
+      const img = document.createElement('img');
+      img.src = im.dataUrl;
+      img.alt = '';
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'tr-thumb-rm';
+      rm.setAttribute('aria-label', t('tr.imageRemove'));
+      rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      rm.addEventListener('click', () => { images = images.filter(x => x.id !== im.id); paintThumbs(); });
+      item.append(img, rm);
+      thumbsEl.appendChild(item);
+    });
+    thumbsEl.style.display = images.length ? '' : 'none';
+    imgBtn?.classList.toggle('has-images', images.length > 0);
+    syncInputMode();
+    fitPlaceholder();   // swap to / from "Translate the image"
+    if (images.length) updateComposerMode();
+  }
 
-    // Soft luminous bloom from the tapped point.
-    const r = inputField.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.className = 'tr-ripple';
-    const size = Math.max(r.width, r.height) * 1.25;
-    ripple.style.width = ripple.style.height = size + 'px';
-    ripple.style.left = (e.clientX - r.left) + 'px';
-    ripple.style.top  = (e.clientY - r.top) + 'px';
-    const remove = () => ripple.remove();       // idempotent
-    ripple.addEventListener('animationend', remove);
-    setTimeout(remove, 1100);                   // fallback so a node can never leak
-    rippleLayer.appendChild(ripple);
+  // The file input is a real (transparent) control laid over the button, so the tap
+  // itself opens the picker: iOS anchors its photo menu to that input, which a hidden
+  // input + programmatic click() can't give it (the menu then popped up at the top).
+  // If the keyboard is open, drop it on touch-down, before the tap reaches the input.
+  //
+  // Restoring the bar: iOS keeps the file input as the "focused" control after its
+  // picker closes (photo chosen or cancelled) and later hands focus back to it, which
+  // stole it from the text field (keyboard opened and closed at once). So once the
+  // picker has been used, the file input is swapped for a fresh, never-focused copy —
+  // as soon as the picker reports back, or at the latest on the next tap anywhere
+  // else (captured before that tap moves the focus). Nothing is left to hand focus
+  // back to, and the bar is exactly as it was: one tap types, one tap adds images.
+  let pickerUsed = false;
+  const freshFileInput = () => {
+    if (!pickerUsed) return;
+    pickerUsed = false;
+    const old = document.getElementById('trImgInput');
+    if (!old) return;
+    const fresh = old.cloneNode(false);   // same attributes (incl. disabled), no files, no focus
+    old.replaceWith(fresh);
+  };
+  imgBtn?.addEventListener('pointerdown', () => {
+    pickerUsed = true;
+    if (document.activeElement === input) input.blur();
   });
+  // Picker closed without a photo (where the browser reports it).
+  imgBtn?.addEventListener('cancel', () => setTimeout(freshFileInput, 0), true);
+  // The next tap outside the image button: reset first, then let the tap do its thing.
+  document.addEventListener('pointerdown', e => {
+    if (!imgBtn?.contains(e.target)) freshFileInput();
+  }, true);
 
+  // `change` bubbles from the (possibly replaced) file input to its label.
+  imgBtn?.addEventListener('change', async e => {
+    const fileIn = e.target;
+    const files = [...(fileIn.files || [])];
+    freshFileInput();   // also clears the selection, so the same photo can be picked again
+    const room = Math.max(0, MAX_IMAGES - images.length);
+    for (const f of files.slice(0, room)) {
+      try { images.push({ id: ++imgSeq, dataUrl: await fileToDataUrl(f) }); }
+      catch (e) { console.warn('Translator: image unreadable:', e); }
+    }
+    paintThumbs();
+    if (files.length > room) {
+      emptyEl.textContent = t('tr.imageMax').replace('{n}', MAX_IMAGES);
+      emptyEl.className = 'tr-empty err';
+      emptyEl.style.display = conversationEl.children.length ? 'none' : 'block';
+    }
+  });
+  // Tapping anywhere on the bar (not a button or the language menu) focuses the text
+  // field, so the keyboard and the system caret / Paste callout work from the whole pill.
+  inputField.addEventListener('click', e => {
+    if (input.disabled) return;   // photos attached: text is off
+    if (e.target.closest('textarea, input, button, label, .tr-lang-menu')) return;   // incl. the hidden file input, whose synthetic click bubbles here
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
   // ── OUTPUT LANGUAGE PICKER ──
   // A subtle language-code button (zh / en / es) on the left of the composer opens
   // a little popover above it. Chinese keeps the full tokenized mode; other targets

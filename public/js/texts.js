@@ -3,7 +3,7 @@ import { state } from './state.js';
 import { hskLabel, supa } from './config.js';
 import { isAvailable } from './cards.js';
 import { speak, stopSpeaking, ttsPublicUrl, DEFAULT_TTS_VOICE, prefetchTts, unlockAudio } from './translator.js';
-import { openWordModal, animateGridWrap, EYE_SVG, EYE_OFF_SVG } from './ui.js';
+import { openWordModal, openModal, animateGridWrap, EYE_SVG, EYE_OFF_SVG } from './ui.js';
 import { initTextCreate, startTextAudio } from './text-create.js';
 import { setupPullRefresh } from './pull-refresh.js';
 
@@ -420,6 +420,34 @@ function tokenHTML(tok) {
 const ZH_END  = /^[。！？!?…]$/;
 const CLOSERS = /^[”’」』）)》\]"']$/;
 
+// A run of Han characters that isn't a dictionary word: every character found in the
+// characters table becomes its own tappable unit (HSK level + known / review colour,
+// opens the character sheet); the rest stay together as one plain `han` token.
+function hanRunTokens(run) {
+  const chars = state.CHARACTERS;
+  const out = [];
+  let plain = '';
+  const flush = () => { if (plain) { out.push({ text: plain, han: true }); plain = ''; } };
+  for (const ch of run) {
+    const row = chars?.length ? charRow(ch) : null;
+    if (row) { flush(); out.push({ text: ch, word: row, isChar: true }); }
+    else plain += ch;
+  }
+  flush();
+  return out;
+}
+
+let _charMap = null, _charSrc = null;
+function charRow(ch) {
+  const src = state.CHARACTERS;
+  if (_charSrc !== src) {
+    _charMap = new Map();
+    _charSrc = src;
+    for (const r of src) if (r.char && !_charMap.has(r.char)) _charMap.set(r.char, r);
+  }
+  return _charMap.get(ch) || null;
+}
+
 function sentencesOf(tokens) {
   // Plain (non-word) chunks are split per character so punctuation inside them
   // can end a sentence. Rendering is unchanged: plainHTML is per character anyway.
@@ -427,7 +455,7 @@ function sentencesOf(tokens) {
   // `words`) so they can be lit as a unit while the text is read aloud.
   const toks = tokens.flatMap(t => t.word ? [t]
     : (t.text.match(/\p{Script=Han}+|[^\p{Script=Han}]/gu) || [])
-        .map(c => HAN.test(c) ? { text: c, han: true } : { text: c }));
+        .flatMap(c => HAN.test(c) ? hanRunTokens(c) : [{ text: c }]));
   const out = [];
   let cur = [], ended = false;
   for (const tok of toks) {
@@ -761,7 +789,10 @@ function onWordTap(e) {
   const el = e.target.closest('.tx-w');
   if (!el) return;
   const w = _lookup && _lookup.get(el.dataset.w);
-  if (w) openWordModal(w);
+  if (w) { openWordModal(w); return; }
+  // Not a dictionary word: a single character opens the character sheet.
+  const ch = charRow(el.dataset.w);
+  if (ch) openModal(ch);
 }
 
 /* ── Read tracking ──
