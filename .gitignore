@@ -1,3 +1,6 @@
 scripts/.certs/
 scripts/.words_cache.jsonscripts/.phrases_pinyin.jsonl
 scripts/.phrases_pinyin_failed.jsonl
+
+# Dictionary snapshot generated on every deploy (scripts/build/export-dictionary.mjs)
+public/data/

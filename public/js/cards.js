@@ -53,29 +53,31 @@ export function fetchPhrasesForWord(wordId) {
   if (state.phrasesByWord[wordId] !== undefined) return Promise.resolve();
   if (_phrasePromises[wordId]) return _phrasePromises[wordId];
   _phrasePromises[wordId] = (async () => {
-    // 1) ids of phrases linked to this word (filter the join table by id_word)
-    const { data: links } = await supa
+    // ONE request: the join table with its phrases embedded (word_phrase → phrases follows the
+    // foreign key). It used to be two requests in a row (ids first, then the phrases), and the
+    // time is all network: the database answers each of them in a few milliseconds.
+    const { data, error } = await supa
       .from('word_phrase')
-      .select('id_phrase')
+      .select('phrases(id, phrase, pinyin, meaning, meaning_es)')
       .eq('id_word', wordId);
-    const ids = (links || []).map(l => l.id_phrase);
-    if (ids.length === 0) {
+    if (error) {
+      // Same as before: a failure counts as "no phrases" for this session (leaving it undefined
+      // would make the study card ask again in a loop).
+      console.warn('phrases failed to load:', error.message);
       state.phrasesByWord[wordId] = [];
       return;
     }
-    // 2) fetch those phrases
-    const { data } = await supa
-      .from('phrases')
-      .select('id, phrase, pinyin, meaning, meaning_es')
-      .in('id', ids)
-      .order('id', { ascending: true });
-    state.phrasesByWord[wordId] = (data || []).map(p => localizeRow({
-      id:         p.id,
-      phrase:     p.phrase,
-      pinyin:     p.pinyin,
-      meaning:    p.meaning,
-      meaning_es: p.meaning_es,
-    }, ['meaning']));
+    state.phrasesByWord[wordId] = (data || [])
+      .map(r => r.phrases)
+      .filter(Boolean)
+      .sort((a, b) => a.id - b.id)
+      .map(p => localizeRow({
+        id:         p.id,
+        phrase:     p.phrase,
+        pinyin:     p.pinyin,
+        meaning:    p.meaning,
+        meaning_es: p.meaning_es,
+      }, ['meaning']));
   })();
   return _phrasePromises[wordId];
 }

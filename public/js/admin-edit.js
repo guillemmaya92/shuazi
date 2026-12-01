@@ -3,6 +3,7 @@ import { state } from './state.js';
 import { supa, hskLabel, SUPA_URL } from './config.js';
 import { freshAccessToken } from './add-word.js';
 import { getAdminDelete } from './texts.js';
+import { invalidateDictionaryCache } from './data-cache.js';
 
 /* ── Admin: edit dictionary text from the detail modals ──
    Shown only while signed in as admin AND the Admin switch (Settings) is on. The text
@@ -26,6 +27,9 @@ export const adminEditOn = () => !!(state.supaUser && state.isAdmin && getAdminD
 
 // Writes the new text into the row(s) held in memory.
 function applyLocal(table, row, field, value, es) {
+  // The dictionary tables are kept on the device (data-cache.js): forget that copy, so the next
+  // launch does not bring the old text back. Phrases are not cached.
+  if (table !== 'phrases') invalidateDictionaryCache();
   const targets = new Set([row]);
   for (const r of COLLECTION[table]?.() || []) if (r && r.id === row.id) targets.add(r);
   for (const r of targets) {
@@ -153,6 +157,7 @@ function openHskEditor(pill, table, row, onSaved) {
     const targets = new Set([row]);
     for (const r of COLLECTION[table]?.() || []) if (r && r.id === row.id) targets.add(r);
     for (const r of targets) r.hsk = hsk;
+    invalidateDictionaryCache();   // the saved copy still has the old level
     pill.textContent = hskLabel(hsk);
     pill.className = pill.className.replace(/\bhsk-\d\b/g, '').trim() + ` hsk-${hsk}`;
     close();

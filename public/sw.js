@@ -14,6 +14,8 @@ const SHELL_ASSETS = [
   '/js/auth.js',
   '/js/cards.js',
   '/js/config.js',
+  '/js/data-cache.js',
+  '/js/dictionary-tables.js',
   '/js/progress.js',
   '/js/state.js',
   '/js/ui.js',
@@ -57,6 +59,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(event.request));
     return;
   }
+
+  // Dictionary snapshot (data/*.json, written on every deploy): the app keeps its own copy in
+  // IndexedDB (js/data-cache.js), so don't store a second one here. The browser handles it.
+  if (url.pathname.startsWith('/data/')) return;
 
   // HTML / navigation: network-first so new deploys always show up
   if (event.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {

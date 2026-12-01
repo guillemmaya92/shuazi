@@ -1,6 +1,7 @@
 import { t, applyStaticTranslations, localizeRow, LANG_FIELDS } from './i18n.js';
 import { state } from './state.js';
 import { SUPA_URL, hskLabel, supa } from './config.js';
+import { invalidateDictionaryCache } from './data-cache.js';
 
 /* ── GROUPS: add a word to the dictionary (admins only) ──
    The "+" button of the Groups screen opens this modal: hanzi + HSK level. "Process"
@@ -176,6 +177,7 @@ export async function deleteWordFlow(word) {
     const { data: out, error: err2 } = await call(false);
     if (err2 || out?.status !== 'deleted') throw err2 || new Error('not deleted');
     removeFromState(out);
+    invalidateDictionaryCache();   // the saved copy still has the deleted rows
     return out;
   } catch (e) {
     console.error('delete word failed:', e);
@@ -210,6 +212,7 @@ async function processWord() {
     if (out.status === 'exists') { setMsg(t('addWord.exists').replace('{w}', word), 'err'); return; }
 
     addToState(out);
+    invalidateDictionaryCache();   // the saved copy of the dictionary does not have the new rows
     onCreated(out);
     const nChars = (out.chars || []).length;
     setMsg(t('addWord.done').replace('{w}', word).replace('{c}', nChars).replace('{p}', out.phrases ?? 0), 'ok');

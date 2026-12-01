@@ -118,6 +118,24 @@
   <!-- Supabase ready-gate: resolves when the async SDK finishes loading -->
   <script>window._supabaseReady=new Promise(function(r){window._supabaseResolve=r;})</script>
 
+  <!-- First visit only (nothing saved on this device yet): start downloading the dictionary
+       snapshot NOW, in parallel with the code, instead of after the code has loaded and run.
+       It is the table the active mode needs for its first card (words or chars); the rest
+       follow later. Later visits start from the copy saved on the device and skip all of this
+       (see js/data-cache.js). Skipped too on a device where an admin changed the dictionary,
+       whose snapshot may be out of date. -->
+  <script>
+    (function(){try{
+      if(localStorage.getItem('shuazi-dict-saved')||localStorage.getItem('shuazi-dict-fresh-after'))return;
+      var t='words';
+      try{if(JSON.parse(localStorage.getItem('shuazi-settings')||'{}').game==='characters')t='chars';}catch(e){}
+      [t,'manifest'].forEach(function(n){
+        var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';
+        l.href='./data/'+n+'.json';document.head.appendChild(l);
+      });
+    }catch(e){}})();
+  </script>
+
   <!-- Capture the install prompt as early as possible. Chrome (Android/desktop)
        fires beforeinstallprompt very early in page load — before our ES modules
        finish downloading — so we stash it here and the PWA module reads it later. -->
@@ -135,6 +153,8 @@
   <link rel="modulepreload" href="./app.js"/>
   <link rel="modulepreload" href="./js/config.js"/>
   <link rel="modulepreload" href="./js/state.js"/>
+  <link rel="modulepreload" href="./js/data-cache.js"/>
+  <link rel="modulepreload" href="./js/dictionary-tables.js"/>
   <link rel="modulepreload" href="./js/auth.js"/>
   <link rel="modulepreload" href="./js/progress.js"/>
   <link rel="modulepreload" href="./js/cards.js"/>

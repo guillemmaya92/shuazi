@@ -477,6 +477,7 @@ export function renderGroups() {
       if (!tile) return;
       e.stopPropagation();
       wPressTile = tile; wPressWord = wordMap.get(tile.dataset.word);
+      if (wPressWord) fetchPhrasesForWord(wPressWord.id);   // head start: the modal will need them
       wPressTimer = setTimeout(() => {
         wPressTimer = null;
         const word = wPressWord, t = wPressTile;
@@ -1207,6 +1208,7 @@ function wireStatusChip(container, item, key) {
 
 export async function openWordModal(word, backStack = []) {
   if (tourSuppressModal) return;   // tour "mark" step: taps must not pop the modal
+  fetchPhrasesForWord(word.id);    // start now, not after the sheet is up (cached: asking again is free)
   const hskColors = { 1: 'hsk-1', 2: 'hsk-2', 3: 'hsk-3', 4: 'hsk-4', 5: 'hsk-5', 6: 'hsk-6', 7: 'hsk-7' };
 
   const posDesc = state.POS_TAGS?.[word.pos];

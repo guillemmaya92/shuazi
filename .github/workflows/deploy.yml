@@ -22,6 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Dictionary tables as static files (public/data/*.json), so a first visit can download
+      # them in parallel with the code instead of paging through the API. Never fails the
+      # deploy: if Supabase can't be read, the app just loads from the API as before.
+      - name: Export dictionary snapshot
+        run: node scripts/build/export-dictionary.mjs
       # Append ?b=<commit-sha> to CSS/JS so each deploy busts Cloudflare's cache
       # without purging — see scripts/build/fingerprint.mjs.
       - name: Fingerprint assets

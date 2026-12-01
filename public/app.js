@@ -9,10 +9,16 @@ import { initPwaInstall } from './js/pwa-install.js';
 import { refreshTexts } from './js/texts.js';
 import { maybeDemoSwipe } from './js/coach.js';
 import { showPasswordReset } from './js/password-reset.js';
+import { cachedTable } from './js/data-cache.js';
+import { DICTIONARY_TABLES as T } from './js/dictionary-tables.js';
 
 // Paginated fetch — Supabase caps each request at 1000 rows. Grab the row count
 // first, then fire every page in parallel (≈2 round-trips instead of N
 // sequential ones). Falls back to sequential paging if the count is unavailable.
+// orderBy may be a column or a list of columns: the order has to be TOTAL, or the pages overlap or
+// skip rows (component_char has many rows per id_component, so it is ordered by both ids).
+const ordered = (q, orderBy) => [].concat(orderBy).reduce((qq, col) => qq.order(col), q);
+
 async function fetchAll(table, columns, orderBy = 'id') {
   const pageSize = 1000;
 
@@ -24,7 +30,7 @@ async function fetchAll(table, columns, orderBy = 'id') {
     const pages = Math.max(1, Math.ceil(count / pageSize));
     const results = await Promise.all(
       Array.from({ length: pages }, (_, p) =>
-        supa.from(table).select(columns).order(orderBy).range(p * pageSize, (p + 1) * pageSize - 1)
+        ordered(supa.from(table).select(columns), orderBy).range(p * pageSize, (p + 1) * pageSize - 1)
       )
     );
     const all = [];
@@ -35,10 +41,7 @@ async function fetchAll(table, columns, orderBy = 'id') {
   // Fallback: sequential paging when no count header is returned.
   let from = 0, all = [];
   for (;;) {
-    const { data, error } = await supa
-      .from(table)
-      .select(columns)
-      .order(orderBy)
+    const { data, error } = await ordered(supa.from(table).select(columns), orderBy)
       .range(from, from + pageSize - 1);
     if (error) throw error;
     all = all.concat(data);
@@ -53,43 +56,67 @@ async function fetchAll(table, columns, orderBy = 'id') {
 // if one ever outgrows a page.
 async function fetchSmall(table, columns, orderBy = 'id') {
   const pageSize = 1000;
-  const { data, error } = await supa.from(table).select(columns).order(orderBy).range(0, pageSize - 1);
+  const { data, error } = await ordered(supa.from(table).select(columns), orderBy).range(0, pageSize - 1);
   if (error) throw error;
   return data.length < pageSize ? data : fetchAll(table, columns, orderBy);
 }
 
+// Dictionary tables are kept on the device (see js/data-cache.js): after the first launch the
+// app starts from the saved copy with no network at all, and a stale copy is refreshed in the
+// background. The fetchers below only run when there is nothing saved (or it is stale), so they
+// are the ones that wait for the Supabase SDK, not the boot sequence.
+//
+// The tables and their columns live in js/dictionary-tables.js (also used to build the deploy
+// snapshot). If you change a column list there, bump CACHE_VERSION in data-cache.js.
+const sdkReady = () => window._supabaseReady;
+
+// A table changed behind the scenes: repaint what depends on it, keeping the card on top.
+const refreshViews = () => {
+  state.deck = rebuildDeckKeepingTop();
+  renderGroups();
+};
+
+// `apply(rows)` puts the rows in `state`; it runs for the saved copy and again for fresh rows.
+function dict(name, fetcher, apply) {
+  return cachedTable(name, async () => { await sdkReady(); return fetcher(); }, {
+    onFresh: rows => { apply(rows); refreshViews(); },
+  }).then(apply);
+}
+
 // Granular loaders so the boot sequence can put exactly the right table on the
 // critical path: CHARACTERS for "characters" mode, WORDS for "words" mode.
-async function loadChars() {
-  const chars = await fetchAll('chars', 'id, char, pinyin, meaning, meaning_es, radical, hsk, stroke, productive, frequency, pos');
+const applyChars = chars => {
   chars.forEach(c => localizeRow(c, LANG_FIELDS.chars));
   state.CHARACTERS = chars;
   state.charById   = Object.fromEntries(chars.map(c => [c.id, c]));
-}
+};
+const loadChars = () => dict('chars', () => fetchAll('chars', T.chars.columns, T.chars.order), applyChars);
 
-async function loadWords() {
-  const words = await fetchAll('words', 'id, word, pinyin, meaning, meaning_es, hsk, productive, frequency, stroke, pos');
+const applyWords = words => {
   words.forEach(w => localizeRow(w, LANG_FIELDS.words));
   state.WORDS = words;
-}
+};
+const loadWords = () => dict('words', () => fetchAll('words', T.words.columns, T.words.order), applyWords);
 
 // Small lookup table: part-of-speech code → human-readable description.
 // Shown on the word card's info page, so it's never on the critical path.
+const applyPosTags = tags => {
+  state._posTags = tags;   // keep raw rows so the map can be rebuilt per language
+  state.POS_TAGS = Object.fromEntries(tags.map(t => [t.pos, L(t, 'description')]));
+};
 async function loadPosTags() {
   try {
-    const tags = await fetchSmall('pos_tags', 'pos, description, description_es', 'pos');
-    state._posTags = tags;   // keep raw rows so the map can be rebuilt per language
-    state.POS_TAGS = Object.fromEntries(tags.map(t => [t.pos, L(t, 'description')]));
+    await dict('pos_tags', () => fetchSmall('pos_tags', T.pos_tags.columns, T.pos_tags.order), applyPosTags);
   } catch (e) {
     console.error('pos_tags failed to load (cards unaffected):', e);
   }
 }
 
-async function loadRadicals() {
-  const radicals = await fetchSmall('radicals', 'id, radical, traditional, pinyin, meaning, meaning_es, stroke, productive, frequency');
+const applyRadicals = radicals => {
   radicals.forEach(r => localizeRow(r, LANG_FIELDS.radicals));
   state.RADICALS = radicals;
-}
+};
+const loadRadicals = () => dict('radicals', () => fetchSmall('radicals', T.radicals.columns, T.radicals.order), applyRadicals);
 
 // A few dozen rows. Kept out of loadRest() so it never queues behind the full
 // chars/words download — see the boot sequence below.
@@ -110,34 +137,43 @@ async function loadSlang() {
 }
 
 // Components are optional — a failure here must never block chars/cards.
+// Two tables that only make sense together: each one rebuilds the result when it arrives.
 async function loadComponents() {
   try {
-    const [components, compChar] = await Promise.all([
-      fetchAll('components', 'id, component, pinyin, meaning, meaning_es, stroke, productive, frequency'),
-      fetchAll('component_char', 'id_component, id_char', 'id_component')
+    let components = null, compChar = null;
+    const build = () => {
+      if (!components || !compChar) return;
+      // Some components have null pinyin/meaning — coalesce so sort/search/render never crash.
+      state.COMPONENTS = components.map(c => localizeRow({
+        ...c,
+        component: c.component ?? '',
+        pinyin:    c.pinyin    ?? '',
+        meaning:   c.meaning   ?? '',
+      }, LANG_FIELDS.components));
+      // component_char is many-to-many — build component id → set of char ids for filtering.
+      const byComp = {};
+      compChar.forEach(({ id_component, id_char }) => {
+        (byComp[id_component] ||= new Set()).add(id_char);
+      });
+      state.charsByComponent = byComp;
+    };
+    await Promise.all([
+      dict('components',
+        () => fetchAll('components', T.components.columns, T.components.order),
+        rows => { components = rows; build(); }),
+      dict('component_char',
+        () => fetchAll('component_char', T.component_char.columns, T.component_char.order),
+        rows => { compChar = rows; build(); }),
     ]);
-    // Some components have null pinyin/meaning — coalesce so sort/search/render never crash.
-    state.COMPONENTS = components.map(c => localizeRow({
-      ...c,
-      component: c.component ?? '',
-      pinyin:    c.pinyin    ?? '',
-      meaning:   c.meaning   ?? '',
-    }, LANG_FIELDS.components));
-    // component_char is many-to-many — build component id → set of char ids for filtering.
-    const byComp = {};
-    compChar.forEach(({ id_component, id_char }) => {
-      (byComp[id_component] ||= new Set()).add(id_char);
-    });
-    state.charsByComponent = byComp;
   } catch (e) {
     console.error('Components failed to load (chars/cards unaffected):', e);
   }
 }
 
 // Critical path for first paint: only the table the active mode's first card
-// needs. Everything else streams in behind it via loadRest().
+// needs. Everything else streams in behind it via loadRest(). With a saved copy this
+// does not wait for the network (nor for the Supabase SDK) at all.
 async function loadCritical(mode) {
-  await window._supabaseReady;
   await (mode === 'words' ? loadWords() : loadChars());
 }
 
@@ -149,7 +185,6 @@ async function loadRest(mode) {
     mode === 'words' ? loadChars() : loadWords(),
   ]);
 }
-
 // Build the deck for whichever mode is active — words or characters.
 const rebuildDeck = () =>
   state.groupsContent === 'words' ? buildWordDeck() : buildDeck(state.CHARACTERS);
