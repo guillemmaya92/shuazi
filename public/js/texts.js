@@ -202,16 +202,52 @@ async function startOpenTextAudio() {
 
 /* ── Search ──
    The magnifier in the header opens a search field. It matches the Chinese title plus
-   the title in the app language: title + title_es when the app is in Spanish,
-   title + title_en otherwise. Case and accents are ignored; every word typed must
+   the title in the app language (title + title_es in Spanish, title + title_en otherwise)
+   in Title mode, or the words of the text (tokens `w` and `py` of texts.content) in Word
+   mode. The button at the right of the field switches between them. Case and accents are ignored; every word typed must
    appear. While searching, the level sections open so the matches are visible. */
 let textQuery = '';
+let textMode = 'title';   // 'title' | 'word' (the button at the right of the search field)
 const normQ = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Word index: id -> searchable string built from texts.content (every token's `w`, joined
+// without spaces so a Chinese phrase spanning tokens still matches, then every `py`
+// separated by spaces). The list query does not carry `content`, so it is fetched once, the
+// first time the Word mode is used, and only the index is kept. Locked levels are never fetched.
+const wordIndex = new Map();
+let wordIndexState = 'idle';   // idle | loading | ready
+async function loadWordIndex() {
+  if (wordIndexState !== 'idle') return;
+  wordIndexState = 'loading';
+  try {
+    await window._supabaseReady;
+    const levels = [1, 2, 3, 4, 5, 6, 7].filter(isAvailable);
+    const { data, error } = await supa.from('texts').select('id, content')
+      .eq('published', true).in('hsk', levels);
+    if (error) throw error;
+    for (const r of data || []) {
+      const ws = [], pys = [];
+      for (const p of r.content?.paragraphs || [])
+        for (const s of p.sentences || [])
+          for (const tok of s.tokens || []) { if (tok.w) ws.push(tok.w); if (tok.py) pys.push(tok.py); }
+      wordIndex.set(r.id, normQ(ws.join('') + ' ' + pys.join(' ')));
+    }
+    wordIndexState = 'ready';
+  } catch (e) {
+    console.error('text word index failed to load:', e);
+    wordIndexState = 'idle';   // retried on the next keystroke
+    return;
+  }
+  refreshTexts();
+}
+
+// Title mode: each typed term must appear in the titles (Chinese + app language).
+// Word mode: each term must appear in the words of the text (tokens w / py).
 function matchesQuery(x) {
   const terms = normQ(textQuery).split(/\s+/).filter(Boolean);
   if (!terms.length) return true;
-  // Chinese title + the title in the app language (the one shown under it).
-  const hay = normQ(`${x.title} ${state.lang === 'es' ? x.title_es : x.title_en}`);
+  const hay = textMode === 'word'
+    ? (wordIndex.get(x.id) || '')
+    : normQ(`${x.title} ${state.lang === 'es' ? x.title_es : x.title_en}`);
   return terms.every(term => hay.includes(term));
 }
 
@@ -258,12 +294,14 @@ function wireTextSort() {
 /* ── Pull down to clear the filters ──
    Same gesture and animation as Groups (shared pull-refresh.js): pull down from the top
    of the list and release. It clears the filters of this screen — the source filter and
-   the search — and folds the Source group. The Profile filters (HSK level, status) are
+   the search — and folds the Source and HSK groups. The Profile filters (HSK level, status) are
    settings of the whole app and are left alone, as in Groups. */
 function clearTextFilters() {
   activeSource = null;
   sourcesCollapsed = true;
+  for (let lv = 1; lv <= 7; lv++) collapsedLevels.add(lv);   // fold the HSK groups too
   textQuery = '';
+  textMode = 'title';
   const wrap = document.getElementById('textsSearchWrap');
   const btn  = document.getElementById('textsSearchBtn');
   const inp  = document.getElementById('textsSearchInput');
@@ -296,7 +334,17 @@ function wireTextsPull() {
   });
 }
 
+// Label and placeholder follow the mode and the app language (renderTexts runs on a language switch).
+function paintTextMode() {
+  const b = document.getElementById('textsSearchModeBtn');
+  const inp = document.getElementById('textsSearchInput');
+  const word = textMode === 'word';
+  if (b) b.textContent = t(word ? 'texts.modeWord' : 'texts.modeTitle');
+  if (inp) inp.placeholder = t(word ? 'texts.searchPhWord' : 'texts.searchPh');
+}
+
 function wireTextSearch() {
+  paintTextMode();
   const btn   = document.getElementById('textsSearchBtn');
   const wrap  = document.getElementById('textsSearchWrap');
   const input = document.getElementById('textsSearchInput');
@@ -307,10 +355,17 @@ function wireTextSearch() {
   btn.addEventListener('click', () => {
     const open = wrap.classList.toggle('open');
     sync();
-    if (open) input.focus();
-    else { input.value = ''; textQuery = ''; renderTexts(); }
+    if (open) { textMode = 'title'; paintTextMode(); input.focus(); }
+    else { input.value = ''; textQuery = ''; textMode = 'title'; paintTextMode(); renderTexts(); }
   });
-  input.addEventListener('input', () => { textQuery = input.value; renderTexts(); });
+  input.addEventListener('input', () => { textQuery = input.value; if (textMode === 'word' && normQ(textQuery).trim()) loadWordIndex(); renderTexts(); });
+  document.getElementById('textsSearchModeBtn')?.addEventListener('click', () => {
+    textMode = textMode === 'word' ? 'title' : 'word';
+    if (textMode === 'word') loadWordIndex();
+    paintTextMode();
+    renderTexts();
+    input.focus();
+  });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });   // hide the phone keyboard
   clear.addEventListener('click', () => { input.value = ''; textQuery = ''; renderTexts(); input.focus(); });
 }
@@ -1243,12 +1298,11 @@ let paused = false;
 let curLine = null;         // { mode: 'pending'|'audio'|'speech', audio, interrupted }
 let resumeWait = null;      // resolves the queue's wait while paused
 
-// Toggles the bottom bar between the tabs and the reader's play button.
+// Shows the floating play button while a text is open (the tab bar stays as is).
 export function setReaderMode(on) {
   document.body.classList.toggle('reader-open', on);
   const btn = document.getElementById('txPlayBtn');
   if (btn) btn.tabIndex = on ? 0 : -1;
-  document.querySelectorAll('.tabbar .tab').forEach(t => { t.tabIndex = on ? -1 : 0; });
 }
 
 function syncListenBtn() {
@@ -1580,6 +1634,11 @@ export function syncTextWordStatus(word) {
     el.classList.toggle('tx-known', state.known.has(word));
     el.classList.toggle('tx-review', !state.known.has(word) && state.unknown.has(word));
   });
+}
+
+// Fetches the list in the background at boot so the tab opens already populated.
+export function prefetchTexts() {
+  if (listState === 'idle') loadTextList();
 }
 
 export function refreshTexts() {

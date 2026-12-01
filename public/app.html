@@ -9,7 +9,6 @@
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
   <link rel="icon" href="./icons/favicon.ico" sizes="any"/>
-  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"/>
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png"/>
   <meta name="apple-mobile-web-app-title" content="刷字"/>
   <meta name="theme-color" content="#0e1215"/>
@@ -202,7 +201,7 @@
     <div class="screen active" id="screen-cards">
       <header class="header">
         <div class="brand">
-          <img class="logo" src="./icons/favicon.svg" alt="刷字" width="34" height="34"/>
+          <img class="logo" src="./icons/icon-96.png" alt="刷字" width="34" height="34"/>
           <div>
             <div class="title">shuazi</div>
             <div class="sub" data-i18n="app.sub.cards">learn by swiping</div>
@@ -325,6 +324,7 @@
         <button id="textsSearchClear" type="button" aria-label="Clear">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
+        <button id="textsSearchModeBtn" type="button" aria-label="Switch search between title and word">title</button>
       </div>
       <div class="groups-scroll" id="texts-scroll">
         <div id="textsPull" class="pull-disc" aria-hidden="true">
@@ -346,6 +346,11 @@
         <div id="textsPullLabel" class="pull-label" aria-hidden="true"></div>
         <div id="textsPullFollow" class="pull-follow"><div id="texts-content"></div></div>
       </div>
+      <!-- Reader mode (a text is open): floating play/pause button, bottom right. -->
+      <button class="texts-fab tx-play" id="txPlayBtn" type="button" aria-label="Listen" aria-pressed="false" tabindex="-1">
+        <svg class="tx-play-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+        <svg class="tx-pause-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.3" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.3" fill="currentColor"/></svg>
+      </button>
       <button class="texts-fab texts-audio-fab" id="textsAudioBtn" type="button" aria-label="Generate audio" data-i18n-aria="texts.audioGenerate" style="display:none">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
       </button>
@@ -576,11 +581,6 @@
         <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8Z"/>
       </svg>
       <span data-i18n="tab.profile">Profile</span>
-    </button>
-    <!-- Reader mode (a text is open): the tabs give way to a single play button. -->
-    <button class="tx-play" id="txPlayBtn" type="button" aria-label="Listen" aria-pressed="false" tabindex="-1">
-      <svg class="tx-play-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
-      <svg class="tx-pause-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.3" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.3" fill="currentColor"/></svg>
     </button>
   </nav>
 </div>

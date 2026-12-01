@@ -6,7 +6,7 @@ import { loadProgressFromSupabase, loadSettingsFromSupabase, loadState } from '.
 import { buildDeck, buildWordDeck, render, init, stats } from './js/cards.js';
 import { renderGroups, renderProfile, renderSlang, setTheme } from './js/ui.js';
 import { initPwaInstall } from './js/pwa-install.js';
-import { refreshTexts } from './js/texts.js';
+import { refreshTexts, prefetchTexts } from './js/texts.js';
 import { maybeDemoSwipe } from './js/coach.js';
 import { showPasswordReset } from './js/password-reset.js';
 import { cachedTable } from './js/data-cache.js';
@@ -258,6 +258,7 @@ loadCritical(bootMode).then(() => {
 
   // The remaining tables stream in behind the first paint.
   const restReady = loadRest(bootMode).then(() => {
+    prefetchTexts();   // the Texts list is ready before the tab is first opened
     renderGroups();
     refreshTexts();
     // Refresh the card so its info page fills in (radical pinyin in chars mode,

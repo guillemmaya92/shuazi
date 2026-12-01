@@ -251,25 +251,15 @@ button { font:inherit; color:inherit; border:none; background:none; cursor:point
 .tab.active .ic-line { display:none; }
 .tab.active .ic-fill { display:block; }
 
-/* Reader mode (a text is open): tabs fade out and one centred play button takes
-   the bar. The bar keeps its height so the layout doesn't jump. */
-.tab { transition: color 180ms ease, opacity .2s ease; }
-.tx-play {
-  position:absolute; left:50%; top:calc(50% - var(--safe-b, 0px) / 2); z-index:2;
-  translate:-50% -50%; scale:.8;
-  width:48px; height:48px; padding:0; border:none; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--blue); color:#fff;
-  box-shadow:0 4px 14px color-mix(in srgb, var(--blue) 35%, transparent);
-  opacity:0; pointer-events:none;
-  transition:opacity .2s ease, scale .25s cubic-bezier(.34,1.45,.5,1), background .15s;
-  -webkit-tap-highlight-color:transparent; cursor:pointer;
-}
+/* Reader mode (a text is open): the tab bar stays; play/pause becomes a floating
+   button (.texts-fab) at the bottom right, shown only while a text is open. */
+.tab { transition: color 180ms ease; }
+.texts-fab.tx-play { display:none; }
+body.reader-open .tx-play { display:flex; }
 .tx-play svg { width:22px; height:22px; }
 .tx-play .tx-pause-ic { display:none; }
 .tx-play.active .tx-play-ic { display:none; }
 .tx-play.active .tx-pause-ic { display:block; }
-.tx-play:active { scale:.92; }
 /* "+" button: new text from a photo (Texts list, bottom right) */
 .texts-fab {
   position:absolute; right:max(16px, var(--safe-r)); bottom:16px; z-index:5;
@@ -281,15 +271,12 @@ button { font:inherit; color:inherit; border:none; background:none; cursor:point
   -webkit-tap-highlight-color:transparent; cursor:pointer;
 }
 .texts-fab:active { scale:.92; }
-body.reader-open .texts-fab:not(.texts-del-fab):not(.texts-audio-fab) { display:none !important; }
-/* Admin: start/retry the audio of the open text — sits to the left of the delete button */
+body.reader-open .texts-fab:not(.texts-del-fab):not(.texts-audio-fab):not(.tx-play) { display:none !important; }
+/* Admin: start/retry the audio of the open text — sits to the left of the play button */
 .texts-audio-fab { right:calc(max(16px, var(--safe-r)) + 58px); }
 .texts-fab:disabled { opacity:.5; }
 /* Admin-only delete button inside an open text (same spot as the "+" in the list) */
-.texts-del-fab { background:#c04050; box-shadow:0 4px 14px rgba(192,64,80,.35); }
-body.reader-open .tab,
-body.reader-open .tab-pill { opacity:0; pointer-events:none; }
-body.reader-open .tx-play { opacity:1; pointer-events:auto; scale:1; }
+.texts-del-fab { background:#c04050; box-shadow:0 4px 14px rgba(192,64,80,.35); bottom:74px; }
 
 /* ══════════════════════════════
    SCREEN 1 — FLASHCARDS
@@ -841,12 +828,12 @@ input, textarea, [contenteditable="true"],
 }
 .search-bar-wrap input::placeholder { color:var(--faint); opacity:.5; }
 #searchClear, #textsSearchClear { display:grid; place-items:center; color:var(--faint); padding:0; }
-#searchModeBtn {
+#searchModeBtn, #textsSearchModeBtn {
   flex-shrink:0; font:inherit; font-size:.68rem; font-weight:700; line-height:1;
   padding:5px 9px; border-radius:8px; border:1px solid var(--bdr);
   background:var(--bg, transparent); color:var(--faint); cursor:pointer;
 }
-#searchModeBtn:active { opacity:.7; }
+#searchModeBtn:active, #textsSearchModeBtn:active { opacity:.7; }
 /* The Texts search field is type="search": drop the browser's own clear "x" (we have ours) */
 #textsSearchInput::-webkit-search-cancel-button { display:none; -webkit-appearance:none; }
 

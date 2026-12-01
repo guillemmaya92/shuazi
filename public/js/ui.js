@@ -6,7 +6,7 @@ import { buildDeck, buildWordDeck, render, classifyKnown, classifyLeft, classify
 import { initTranslator, speak, syncTranslatorWordStatus } from './translator.js';
 import { setupPullRefresh } from './pull-refresh.js';
 import { refreshGroupsScrollbar } from './groups-scrollbar.js';
-import { applyLanguage, applyStaticTranslations, t } from './i18n.js';
+import { applyLanguage, applyStaticTranslations, t, L } from './i18n.js';
 import { mountVirtualGrid, destroyAllVirtualGrids, VIRTUALIZE_THRESHOLD } from './virtual-grid.js';
 import { maybeShowGroupsCoach } from './coach.js';
 import { openStrokeOrder } from './stroke-order.js';
@@ -126,16 +126,16 @@ function paintGroupsAddBtn() {
   }
 }
 
-// Meaning search: case-insensitive match against meaning (and meaning_es when present).
+// Meaning search: case-insensitive match against the active language only: meaning in
+// English, meaning_es in Spanish (falling back to meaning when the Spanish one is empty).
 // Accents are ignored on both sides ("cancion" finds "canción", "café" finds "cafe").
 const foldAccents = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function meaningMatches(item, term, exact) {
   const tl = foldAccents(term);
-  return [item.meaning, item.meaning_es].some(m => {
-    if (!m) return false;
-    const ml = foldAccents(String(m));
-    return exact ? ml.split(/[;,/]\s*/).some(p => p.trim() === tl) : ml.includes(tl);
-  });
+  const m = L(item, 'meaning');
+  if (!m) return false;
+  const ml = foldAccents(String(m));
+  return exact ? ml.split(/[;,/]\s*/).some(p => p.trim() === tl) : ml.includes(tl);
 }
 
 export function renderGroups() {
@@ -1694,7 +1694,6 @@ tabProfile.onclick   = () => showTab('profile');
 
   barEl.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (document.body.classList.contains('reader-open')) return;   // bar shows only the play button
     // Ignore touches starting in the bottom safe-area (the iOS home-indicator
     // zone). Swiping along the bottom edge to switch apps lives there and would
     // otherwise drag the tab pill / switch tabs.

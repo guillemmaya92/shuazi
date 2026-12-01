@@ -58,7 +58,7 @@ export function initPwaInstall() {
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-label', t('pwa.ariaBanner'));
     banner.innerHTML = `
-      <img class="pwa-banner-icon" src="./icons/favicon.svg" alt="Shuazi"/>
+      <img class="pwa-banner-icon" src="./icons/icon-96.png" alt="Shuazi"/>
       <div class="pwa-banner-text">
         <strong>${t('pwa.title')}</strong>
         <span>${t('pwa.subtitle')}</span>
