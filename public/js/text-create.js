@@ -320,40 +320,20 @@ function close() {
   els.backdrop.classList.remove('open');
 }
 
-/* Pinyin for the preview: the same source the reader uses, so what you review is
-   what will be shown. A word in the `words` table gives its pinyin (most frequent
-   entry for homographs); otherwise each Han character falls back to the
-   `characters` table. Words missing from both just show no pinyin. */
-let _pyMap = null, _pySrc = null;
-function pinyinOf(zh) {
-  if (_pySrc !== state.WORDS) {
-    _pySrc = state.WORDS;
-    _pyMap = new Map();
-    for (const w of state.WORDS || []) {
-      const prev = _pyMap.get(w.word);
-      if (w.word && (!prev || (w.frequency ?? 0) > (prev.frequency ?? 0))) _pyMap.set(w.word, w);
-    }
-  }
-  const hit = _pyMap.get(zh);
-  if (hit?.pinyin) return hit.pinyin;
-  if (!HAN.test(zh)) return '';
-  return [...zh].map(ch => (HAN.test(ch) ? state.CHARACTERS?.find(c => c.char === ch)?.pinyin : '') || '')
-    .filter(Boolean).join(' ');
-}
-
-// Each word with its pinyin above it, then the translation per paragraph.
+// Each word with its pinyin above it, then the translation of each paragraph (its sentences'
+// translations, in order). Everything comes from `content`, i.e. what will be saved.
 function renderResult(r) {
   const lang = state.lang === 'es' ? 'es' : 'en';
   els.result.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px;max-height:44dvh;overflow-y:auto;padding:10px;background:var(--bg);border:1px solid var(--bdr);border-radius:12px">
-      ${r.paragraphs.map(p => `
+      ${r.content.paragraphs.map(p => `
         <div style="display:flex;flex-direction:column;gap:6px">
           <div lang="zh" style="display:flex;flex-wrap:wrap;gap:4px 3px;align-items:flex-end">
-            ${p.tokens.map(k => HAN.test(k.zh)
-              ? `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.2"><span style="font-size:.6rem;color:var(--faint);min-height:.75rem">${esc(pinyinOf(k.zh))}</span><span style="font-size:1rem;color:var(--txt)">${esc(k.zh)}</span></span>`
-              : `<span style="font-size:1rem;color:var(--txt);align-self:flex-end">${esc(k.zh)}</span>`).join('')}
+            ${p.sentences.flatMap(s => s.tokens).map(k => HAN.test(k.w)
+              ? `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.2"><span style="font-size:.6rem;color:var(--faint);min-height:.75rem">${esc(k.py || '')}</span><span style="font-size:1rem;color:var(--txt)">${esc(k.w)}</span></span>`
+              : `<span style="font-size:1rem;color:var(--txt);align-self:flex-end">${esc(k.w)}</span>`).join('')}
           </div>
-          <div style="font-size:.72rem;color:var(--muted);line-height:1.5">${esc(p[lang] || p.en)}</div>
+          <div style="font-size:.72rem;color:var(--muted);line-height:1.5">${esc(p.sentences.map(s => s[lang] || s.en).filter(Boolean).join(' '))}</div>
         </div>`).join('')}
     </div>`;
   els.result.style.display = '';
@@ -467,6 +447,9 @@ async function processPhoto() {
     }
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+    // The reader shows texts from `content` only: an outdated text-import function (one
+    // that does not return it) would produce an unreadable text, so stop here.
+    if (!data.content?.paragraphs?.length) throw new Error('text-import returned no content (redeploy the function)');
     result = data;
     renderResult(data);
     els.process.style.display = 'none';
@@ -533,9 +516,7 @@ async function uploadText() {
       title_es: cleanTitle(result.title_es),
       hsk,
       position,
-      text: result.text,
-      text_en: result.text_en || null,
-      text_es: result.text_es || null,
+      content: result.content || null,   // sentences, pinyin and EN / ES meanings, all from DeepSeek
       source: els.source.value.trim() || null,
     }).select('id').single();
     if (error) throw error;

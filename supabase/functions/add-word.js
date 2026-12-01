@@ -34,8 +34,6 @@ const MAX_CONTENT_RETRIES = 1;  // extra DeepSeek calls when validation fails
 const HAN_ONLY_RE = /^\p{Script=Han}+$/u;
 const HAN_RE = /\p{Script=Han}/u;
 
-const HSK_LABEL = (h) => (h === 7 ? "HSK 7-9" : `HSK ${h}`);
-
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -110,7 +108,7 @@ async function deepseek(key, body) {
 }
 
 // ── Prompt ──────────────────────────────────────────────────────────────────
-function buildPrompt({ word, hsk, missing, posTags, radicals, components }) {
+function buildPrompt({ word, missing, posTags, radicals, components }) {
   const posList = posTags.map((t) => `${t.pos} = ${t.description}`).join("; ");
   const charPart = missing.length
     ? `"chars": one object for EACH of these characters, in this order: ${missing.join(" ")}. Fields: ` +
@@ -128,7 +126,7 @@ function buildPrompt({ word, hsk, missing, posTags, radicals, components }) {
   return (
     "You are a Chinese lexicographer preparing dictionary entries for a Chinese learning app whose users read English or Spanish. " +
     "Use Simplified Chinese only. Reply with JSON only, no comments.\n" +
-    `WORD: ${word}\nLEVEL: ${HSK_LABEL(hsk)}\n` +
+    `WORD: ${word}\n` +
     `POS list: ${posList}\n\n` +
     "Return an object with exactly these keys:\n" +
     `"word": { "pinyin", "meaning", "meaning_es", "pos" } for ${word}. ` +
@@ -137,8 +135,13 @@ function buildPrompt({ word, hsk, missing, posTags, radicals, components }) {
     `"meaning_es": Spanish gloss, senses separated by "; " (e.g. "aprender; estudiar"). ` +
     `"pos": one code from the POS list.\n` +
     charPart +
-    `"phrases": exactly ${PHRASE_COUNT} different, natural example sentences that each contain ${word} written exactly like that. ` +
-    `Vocabulary and grammar suited to ${HSK_LABEL(hsk)} learners. Order them from short and simple (about 6 characters) to longer (about 18 characters). ` +
+    `"phrases": exactly ${PHRASE_COUNT} different example sentences that each contain ${word} written exactly like that. ` +
+    `They must be the most common ways ${word} is really used in everyday life: the sentences native speakers actually say in daily situations ` +
+    "(home, family, friends, work, shopping, food, travel, health, messaging), showing its most frequent meanings and its most frequent collocations, " +
+    "in plain, natural, colloquial Chinese. Not textbook-style, not literary, not contrived to show off the word. " +
+    "Lean towards a basic level, so that they are easy for a learner to understand and learn from: high-frequency everyday words, simple and common grammar patterns, " +
+    `short clear clauses, whatever the difficulty of ${word} itself. This is a tendency, not a hard rule: if the most common use of ${word} needs a less basic word or structure, use it rather than distort the sentence. ` +
+    "Order them from the shortest (about 6 characters) to the longest (about 18 characters). " +
     "Each sentence ends with Chinese punctuation (。！？) and uses full-width punctuation inside. " +
     `Fields: "phrase" (the sentence), "pinyin" (ONLY pinyin with tone marks, lowercase: the syllables of one word written together, words separated by single spaces, ` +
     `and EVERY punctuation mark of the sentence kept exactly as written in "phrase" (same full-width character, same position), attached to the word before it with a space after it. ` +
@@ -204,7 +207,7 @@ async function generate(key, ctx) {
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: buildPrompt(ctx) },
-      { role: "user", content: `${ctx.word} (${HSK_LABEL(ctx.hsk)})` },
+      { role: "user", content: ctx.word },
     ],
   });
   if (!resp.ok) {

@@ -1,7 +1,7 @@
 // Supabase Edge Function: text-import
 //
 // Turns a photo of Chinese text into a ready-to-insert row for the `texts` table.
-//   1. OCR: a vision model transcribes the photo verbatim (DeepSeek has no vision).
+//   1. OCR: DeepSeek (deepseek-flash, which accepts images) transcribes the photo verbatim.
 //   2. DeepSeek segments each paragraph into word tokens (punctuation kept as its
 //      own token), glosses every word in EN + ES, and translates the paragraph.
 // The function does NOT write to the database: the client inserts the result
@@ -9,20 +9,22 @@
 //
 // Deploy via the Supabase dashboard (paste this file's contents), or with the CLI
 // after placing it at supabase/functions/text-import/index.ts.
+// Only the official DeepSeek API is used (https://api.deepseek.com).
 // Secrets:
-//   OPENROUTER_API_KEY = sk-or-v1-...
-//   VISION_MODEL       = optional, defaults to deepseek/deepseek-v4.1-flash
+//   DEEPSEEK_API_KEY = sk-...
+//   DEEPSEEK_MODEL   = optional, defaults to deepseek-flash (same as translator / add-word)
 // SUPABASE_URL and SUPABASE_ANON_KEY are provided by the Supabase runtime.
 //
 // Request  (Authorization: Bearer <user access_token>):
 //   { images: ["data:image/jpeg;base64,...", ...], title: "标题" }
 //   `images` are consecutive pages of ONE text, in the order they were attached (1 to 5).
 // Response:
-//   { text, text_en, text_es, title_en, title_es, paragraphs: [{ tokens, en, es }] }
+//   { title_en, title_es,
+//     content: { version, paragraphs: [{ sentences: [{ tokens: [{ w, py, en, es }], en, es }] }] } }
 
-const DEEPSEEK_MODEL = "deepseek/deepseek-v4-flash";
-// DeepSeek V4.1 Flash reads images natively (the older deepseek-v4-flash is text-only).
-const VISION_MODEL = Deno.env.get("VISION_MODEL")?.trim() || "deepseek/deepseek-v4.1-flash";
+const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+// deepseek-flash reads images natively, so the same model does the OCR and the tokenizing.
+const DEEPSEEK_MODEL = Deno.env.get("DEEPSEEK_MODEL")?.trim() || "deepseek-flash";
 const MAX_IMAGES = 5;                // pages per text; keep in sync with the client
 const MAX_IMAGE_CHARS = 8_000_000;   // ~6 MB per image once base64-encoded
 const MAX_TOTAL_IMAGE_CHARS = 24_000_000;
@@ -80,18 +82,20 @@ function parseModelJson(content) {
   return null;
 }
 
-// POST to OpenRouter with retries on 429/5xx/network errors.
-async function openRouter(key, body) {
+// POST to the official DeepSeek API with retries on 429/5xx/network errors. Thinking is
+// disabled (it can leave `content` empty and eats the token budget) and JSON mode is on:
+// the reply shape is described in each prompt, not enforced by a schema.
+async function deepseek(key, body) {
   let lastErr;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      const resp = await fetch(DEEPSEEK_URL, {
         method: "POST",
         headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ model: DEEPSEEK_MODEL, thinking: { type: "disabled" }, response_format: { type: "json_object" }, ...body }),
       });
       if (resp.ok || (resp.status !== 429 && resp.status < 500)) return resp;
-      lastErr = new Error(`OpenRouter ${resp.status}`);
+      lastErr = new Error(`DeepSeek ${resp.status}`);
     } catch (e) {
       lastErr = e;
     }
@@ -101,17 +105,6 @@ async function openRouter(key, body) {
 }
 
 // ── Step 1: OCR ──────────────────────────────────────────────────────────────
-const OCR_SCHEMA = {
-  name: "ocr_text",
-  strict: true,
-  schema: {
-    type: "object",
-    properties: { text: { type: "string" } },
-    required: ["text"],
-    additionalProperties: false,
-  },
-};
-
 const OCR_PROMPT =
   "You are an OCR engine that extracts the MAIN BODY TEXT of a Chinese reading passage from a photo of a book or worksheet. " +
   "Transcribe only the main passage: the continuous running text that makes up the story, article, letter or dialogue. " +
@@ -126,7 +119,8 @@ const OCR_PROMPT =
   "(keep full-width 。，、！？：；“”‘’（） exactly as they appear), in the same order. Do not translate, correct, summarise or add anything. " +
   "Separate paragraphs (or dialogue lines) with a single line break (\\n). Join lines that merely wrap inside a paragraph. " +
   "The user may send several images: they are consecutive pages of ONE passage, in reading order. Return a single continuous transcription of the body text; " +
-  "if a paragraph or sentence continues from the end of one page to the start of the next, join it into one paragraph.";
+  "if a paragraph or sentence continues from the end of one page to the start of the next, join it into one paragraph. " +
+  'Reply with JSON only, exactly in this shape: {"text":""}';
 
 // Safety net for what the model lets through despite the prompt:
 //  - footnote reference markers: [1] ［2］ 【3】 (digits only inside), circled digits
@@ -146,11 +140,9 @@ function cleanOcr(s) {
 }
 
 async function ocr(key, images) {
-  const resp = await openRouter(key, {
-    model: VISION_MODEL,
+  const resp = await deepseek(key, {
     temperature: 0,
     max_tokens: MAX_TOKENS,
-    response_format: { type: "json_schema", json_schema: OCR_SCHEMA },
     messages: [
       { role: "system", content: OCR_PROMPT },
       { role: "user", content: images.map((url) => ({ type: "image_url", image_url: { url } })) },
@@ -171,50 +163,19 @@ async function ocr(key, images) {
 }
 
 // ── Step 2: DeepSeek tokenize + translate ────────────────────────────────────
-const PARA_SCHEMA = {
-  name: "text_import",
-  strict: true,
-  schema: {
-    type: "object",
-    properties: {
-      title_en: { type: "string" },
-      title_es: { type: "string" },
-      paragraphs: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            tokens: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: { zh: { type: "string" } },
-                required: ["zh"],
-                additionalProperties: false,
-              },
-            },
-            en: { type: "string" },
-            es: { type: "string" },
-          },
-          required: ["tokens", "en", "es"],
-          additionalProperties: false,
-        },
-      },
-    },
-    required: ["title_en", "title_es", "paragraphs"],
-    additionalProperties: false,
-  },
-};
-
 const SEGMENT_PROMPT =
   "You prepare Chinese reading passages for language learners. The user gives a Chinese title and a Chinese text, one paragraph per line. " +
   "Return, for EACH input line, in the same order and count (never merge or split paragraphs): " +
   "The text is often a DIALOGUE: lines like 飞龙：你好！ start with a speaker name followed by a colon. Speaker names and other personal names (飞龙, 李钟文, 大卫, 刘老师) " +
   "are proper nouns: keep each complete name as ONE token and never split it, even if you do not know the name; the colon is its own token. " +
-  "(1) \"tokens\": the paragraph segmented into natural word-level tokens. Concatenating all token \"zh\" values MUST reproduce the paragraph EXACTLY, character by character, " +
+  "Each paragraph is split into \"sentences\", in order, as a careful reader would: a sentence ends at 。！？… (a closing quote or bracket right after it stays with that sentence); a speaker label such as 飞龙： stays in the sentence it introduces. Never leave a sentence empty. " +
+  "For each sentence give: " +
+  "(1) \"tokens\": the sentence segmented into natural word-level tokens. Concatenating the \"zh\" values of ALL tokens of ALL sentences of a paragraph MUST reproduce the paragraph EXACTLY, character by character, " +
   "including every punctuation mark, digit and Latin letter (each punctuation mark is its own token). Do not add, drop, fix or normalise anything. " +
-  "(2) \"en\" and \"es\": a natural full translation of the paragraph into English and Spanish, keeping the same sentences and the same punctuation style (quotes, colons, question and exclamation marks). " +
-  "Also give \"title_en\" and \"title_es\": the translated title. No pinyin, no explanations.";
+  "Every token also has \"py\": its pinyin with tone marks (for example 电脑 -> \"diàn nǎo\"), syllables separated by a single space, read in the context of the sentence so that characters with several readings get the right one (了 -> le or liǎo, 行 -> xíng or háng, 得 -> de or dé); neutral tones without a mark (de, le); empty string for punctuation marks, digits and Latin letters. Every token also has \"en\" and \"es\": what THAT Chinese word itself means in English and in Spanish, as a dictionary would for its sense in this sentence (faithful to the Chinese, 1 word where possible, at most 3 for idioms, particles or compounds; no articles, no slashes or alternatives); empty strings for punctuation marks. " +
+  "(2) \"en\" and \"es\": a natural translation of that sentence into English and Spanish, keeping the same punctuation style (quotes, colons, question and exclamation marks). " +
+  "Also give \"title_en\" and \"title_es\": the translated title. No explanations. " +
+  'Reply with JSON only, exactly in this shape: {"title_en":"","title_es":"","paragraphs":[{"sentences":[{"tokens":[{"zh":"","py":"","en":"","es":""}],"en":"","es":""}]}]}';
 
 // Groups consecutive paragraphs into batches of at most `max` characters (a single
 // longer paragraph is its own batch; paragraphs are never split).
@@ -257,17 +218,14 @@ function mergeSpeakerLabel(tokens, line) {
   let count = 0, k = 0;
   while (k < tokens.length && count < want) { count += [...tokens[k].zh].length; k++; }
   if (count !== want || k < 2) return tokens;   // already one token, or a token straddles the label
-  return [{ zh: tokens.slice(0, k).map((t) => t.zh).join("") }, ...tokens.slice(k)];
+  const py = tokens.slice(0, k).map((t) => t.py).filter(Boolean).join(" ");
+  return [{ ...tokens[0], zh: tokens.slice(0, k).map((t) => t.zh).join(""), py }, ...tokens.slice(k)];
 }
 
 async function segment(key, title, text, lines) {
-  const resp = await openRouter(key, {
-    model: DEEPSEEK_MODEL,
+  const resp = await deepseek(key, {
     temperature: 0.1,
     max_tokens: MAX_TOKENS,
-    reasoning: { enabled: false },
-    response_format: { type: "json_schema", json_schema: PARA_SCHEMA },
-    provider: { sort: "throughput", require_parameters: true },
     messages: [
       { role: "system", content: SEGMENT_PROMPT },
       { role: "user", content: `Title: ${title}\n\nText:\n${text}` },
@@ -286,19 +244,27 @@ async function segment(key, title, text, lines) {
   const out = [];
   for (let i = 0; i < paras.length; i++) {
     const p = paras[i];
-    let tokens = (Array.isArray(p?.tokens) ? p.tokens : [])
-      .filter((t) => t && typeof t.zh === "string" && squash(t.zh))
-      .map((t) => ({ zh: squash(t.zh) }));
-    tokens = mergeSpeakerLabel(tokens, squash(lines[i]));
+    const modelSentences = (Array.isArray(p?.sentences) ? p.sentences : []).map((s) => ({
+      tokens: (Array.isArray(s?.tokens) ? s.tokens : [])
+        .filter((t) => t && typeof t.zh === "string" && squash(t.zh))
+        .map((t) => ({
+          zh: squash(t.zh),
+          py: typeof t.py === "string" ? t.py.trim().replace(/\s+/g, " ") : "",
+          en: typeof t.en === "string" ? t.en.trim() : "",
+          es: typeof t.es === "string" ? t.es.trim() : "",
+        })),
+      en: typeof s?.en === "string" ? s.en.trim() : "",
+      es: typeof s?.es === "string" ? s.es.trim() : "",
+    })).filter((s) => s.tokens.length);
+    if (!modelSentences.length) return { invalid: `no sentences in paragraph ${i + 1}` };
+    // A speaker label (名：) must be ONE token; it sits in the first sentence.
+    modelSentences[0].tokens = mergeSpeakerLabel(modelSentences[0].tokens, squash(lines[i]));
+    const tokens = modelSentences.flatMap((s) => s.tokens);
     // The whole point: tokens must rebuild the source paragraph, punctuation included.
     if (tokens.map((t) => t.zh).join("") !== squash(lines[i])) {
       return { invalid: `tokens do not match paragraph ${i + 1}` };
     }
-    out.push({
-      tokens,
-      en: typeof p.en === "string" ? p.en.trim() : "",
-      es: typeof p.es === "string" ? p.es.trim() : "",
-    });
+    out.push({ sentences: modelSentences });   // exactly as DeepSeek split them
   }
   return {
     title_en: typeof parsed.title_en === "string" ? parsed.title_en.trim() : "",
@@ -336,7 +302,7 @@ Deno.serve(async (req) => {
   }
   title = typeof title === "string" ? title.trim().slice(0, 200) : "";
 
-  const key = Deno.env.get("OPENROUTER_API_KEY")?.trim();
+  const key = Deno.env.get("DEEPSEEK_API_KEY")?.trim();
   if (!key) return json({ error: "Server not configured" }, 500);
 
   try {
@@ -370,12 +336,20 @@ Deno.serve(async (req) => {
     };
 
     return json({
-      text: seg.paragraphs.map((p) => p.tokens.map((t) => t.zh).join("|")).join("\n\n"),
-      text_en: seg.paragraphs.map((p) => p.en).join("\n\n"),
-      text_es: seg.paragraphs.map((p) => p.es).join("\n\n"),
       title_en: seg.title_en,
       title_es: seg.title_es,
-      paragraphs: seg.paragraphs,
+      // Structured passage for texts.content: paragraphs -> sentences -> tokens (word,
+      // pinyin, EN / ES meaning), with per-sentence translations. All of it comes from DeepSeek.
+      content: {
+        version: 1,
+        paragraphs: seg.paragraphs.map((p) => ({
+          sentences: p.sentences.map((s) => ({
+            tokens: s.tokens.map((t) => ({ w: t.zh, ...(t.py && HAN_RE.test(t.zh) && { py: t.py }), ...(t.en && { en: t.en }), ...(t.es && { es: t.es }) })),
+            en: s.en,
+            es: s.es,
+          })),
+        })),
+      },
     });
   } catch (e) {
     return json({ error: "Upstream request failed", detail: String(e) }, 502);

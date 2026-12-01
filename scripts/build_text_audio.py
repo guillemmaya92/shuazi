@@ -2,9 +2,9 @@
 Genera y guarda en Supabase el audio de los textos (lector de "Texto").
 
 Para cada texto:
-  1. Lo divide en frases con las MISMAS reglas que el lector
-     (public/js/texts.js: paragraphsOf / sentencesOf / startListen), detecta el
-     personaje de cada línea ("玛丽：…") y le asigna su voz fija.
+  1. Toma las frases de texts.content (las que devolvió DeepSeek, las mismas que muestra el
+     lector); un texto sin content se omite. Detecta el personaje de cada línea ("玛丽：…")
+     y le asigna su voz fija.
   2. Por cada frase, asegura que existe el clip en Storage:
         tts/v1/<sha256(voz|velocidad|texto)>.mp3
      Si falta, lo sintetiza con la Edge Function `tts` y lo sube.
@@ -12,7 +12,8 @@ Para cada texto:
   4. Guarda su URL pública en texts.audio_url.
 
 El lector descarga el manifiesto y los clips directamente: no llama a ninguna
-API mientras los clips existan.
+API mientras los clips existan. El manifiesto dice, de cada frase, qué voz la lee y qué
+texto se dice (sin la etiqueta del personaje), así que el lector no repite esta lógica.
 
 Requisitos: solo la biblioteca estándar de Python 3.
 Antes, una vez: ejecuta scripts/supabase_tts_cache.sql (crea el bucket `tts`).
@@ -24,9 +25,10 @@ Uso (PowerShell):
     python scripts/build_text_audio.py --ids 1,2,26     # solo algunos
     python scripts/build_text_audio.py --force          # re-sintetiza los clips
 
-IMPORTANTE: SPEAKER_VOICES, LISTEN_RATE y DEFAULT_VOICE deben coincidir con
-public/js/texts.js (y DEFAULT_VOICE con supabase/functions/tts.js). Si cambias
-una voz o editas un texto, vuelve a ejecutar este script: solo genera lo nuevo.
+IMPORTANTE: SPEAKER_VOICES y la construcción de líneas (build_lines) deben coincidir con
+supabase/functions/text-audio.js; LISTEN_RATE con esa función y con public/js/texts.js; y
+DEFAULT_VOICE también con supabase/functions/tts.js. Si cambias una voz o editas un texto,
+vuelve a ejecutar este script: solo genera lo nuevo.
 """
 
 import argparse
@@ -42,7 +44,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# ── Must match public/js/texts.js ─────────────────────────────────────────────
+# ── Must match supabase/functions/text-audio.js (and LISTEN_RATE public/js/texts.js) ──
 LISTEN_RATE = 0.75
 DEFAULT_VOICE = "cmn-CN-Wavenet-A"   # also the Edge Function's default
 V = {
@@ -58,13 +60,32 @@ SPEAKER_VOICES = {
     "安娜": V["SD"], "妈妈": V["SA"], "售货员": V["SD"],
     "警察": V["SC"], "画家": V["SC"], "工作人员": V["SC"], "工人": V["SB"],
     "学生": V["SC"], "学生A": V["SD"], "学生B": V["SC"], "同学": V["SC"],
+    # More typical names and roles for future texts (the same list lives in
+    # supabase/functions/text-audio.js: change them together).
+    # Genéricos (HSK: 男/女 y A/B, 甲/乙)
+    "男": V["WB"], "女": V["WA"], "A": V["WB"], "B": V["WA"], "甲": V["WB"],
+    "乙": V["WA"],
+    # Nombres chinos de hombre
+    "小明": V["WB"], "小刚": V["WC"], "王明": V["SB"], "李明": V["SC"], "张伟": V["WC"],
+    "王平": V["SB"], "李华": V["WB"],
+    # Nombres chinos de mujer
+    "小红": V["WA"], "小丽": V["WD"], "丽丽": V["SA"], "李丽": V["SD"], "李红": V["WD"],
+    "王芳": V["SA"], "林娜": V["WA"], "小美": V["SD"],
+    # Nombres extranjeros
+    "马克": V["WC"], "约翰": V["WB"], "杰克": V["SB"], "汤姆": V["WC"], "保罗": V["SC"],
+    "山本": V["SB"], "田中": V["WC"], "安妮": V["WD"], "汉娜": V["SA"], "艾米": V["WA"],
+    "琳达": V["WD"], "莉莉": V["SD"],
+    # Familia
+    "爸爸": V["WC"], "爷爷": V["SB"], "哥哥": V["WB"], "弟弟": V["SC"], "儿子": V["SC"],
+    "奶奶": V["SA"], "姐姐": V["WD"], "妹妹": V["SD"], "女儿": V["SD"],
+    # Oficios y situaciones
+    "先生": V["WB"], "小姐": V["WD"], "老板": V["WC"], "经理": V["WB"], "医生": V["WC"],
+    "护士": V["SA"], "司机": V["SB"], "服务员": V["SD"], "店员": V["SD"], "秘书": V["WD"],
+    "同事": V["SC"], "顾客": V["SB"], "客人": V["SC"], "乘客": V["SB"], "邻居": V["SC"],
+    "病人": V["SC"], "导游": V["WB"],
 }
-ZH_END = set("。！？!?…")
-CLOSERS = set("”’」』）)》]\"'")
-SEP = "|"
 HAN_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0003134f]")
 CJK_RE = re.compile(r"[\u3400-\u9fff]")   # the reader's "has Chinese" test
-PARA_SPLIT = re.compile(r"(?:\r?\n|\\n|\u2028|\u2029)+")
 
 
 def js_number(x):
@@ -79,28 +100,17 @@ def clip_path(voice, rate, text):
     return "v1/" + hashlib.sha256(key.encode("utf-8")).hexdigest() + ".mp3"
 
 
-def paragraphs_of(s):
-    return [p.strip() for p in PARA_SPLIT.split(str(s or "")) if p.strip()]
+def sentences_for(content):
+    """Sentences of every paragraph, as lists of characters: the ones in texts.content,
+    exactly as DeepSeek returned them and as the reader shows them. Nothing is computed
+    from the text."""
+    return [[list("".join(k.get("w", "") for k in (s.get("tokens") or [])) if isinstance(s, dict) else "")
+             for s in (p.get("sentences") or [])] if isinstance(p, dict) else []
+            for p in (content or {}).get("paragraphs") or []]
 
-
-def sentences_of(paragraph):
-    """Char-level version of sentencesOf(): boundaries only depend on punctuation."""
-    chars = list(paragraph.replace(SEP, "")) if SEP in paragraph else list(paragraph)
-    out, cur, ended = [], [], False
-    for ch in chars:
-        if ended and ch not in CLOSERS and ch not in ZH_END:
-            out.append(cur)
-            cur, ended = [], False
-        cur.append(ch)
-        if ch in ZH_END:
-            ended = True
-    if cur:
-        out.append(cur)
-    return out
-
-
-def build_lines(text, extra_speakers=None):
-    """Mirror of the line building in startListen() (texts.js).
+def build_lines(content, extra_speakers=None):
+    """Mirror of buildLines() in supabase/functions/text-audio.js (keep them in sync). The reader
+    does not repeat this: it takes each sentence's voice and spoken text from the manifest.
 
     `extra_speakers` ({name: voice}) are speakers outside SPEAKER_VOICES that the app's
     `text-audio` function chose for a text; they come from that text's manifest.
@@ -108,8 +118,8 @@ def build_lines(text, extra_speakers=None):
     extra_speakers = extra_speakers or {}
     voice_of = lambda label: SPEAKER_VOICES.get(label) or extra_speakers.get(label)
     lines, voice = [], None
-    for pi, p in enumerate(paragraphs_of(text)):
-        for si, s in enumerate(sentences_of(p)):
+    for pi, sents in enumerate(sentences_for(content)):
+        for si, s in enumerate(sents):
             skip = 0
             if si == 0:
                 if s and s[0] in "（(":
@@ -164,7 +174,7 @@ def main():
     auth = {"apikey": key, "Authorization": f"Bearer {key}"}
     public = f"{supa}/storage/v1/object/public/tts/"
 
-    q = "select=id,title,text&order=id"
+    q = "select=id,title,content&order=id"
     if args.ids:
         ids = ",".join(str(int(x)) for x in args.ids.split(",") if x.strip())
         q += f"&id=in.({ids})"
@@ -182,7 +192,7 @@ def main():
             extra = (json.loads(prev).get("speakers") or {}) if st == 200 else {}
         except (ValueError, AttributeError):
             extra = {}
-        lines = build_lines(t.get("text") or "", extra)
+        lines = build_lines(t.get("content"), extra)
         if not lines:
             print(f"[{t['id']}] {t['title']}: sin frases, se omite")
             continue

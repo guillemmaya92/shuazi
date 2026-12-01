@@ -2,7 +2,7 @@ import { t } from './i18n.js';
 import { state } from './state.js';
 import { hskLabel, supa } from './config.js';
 import { isAvailable } from './cards.js';
-import { speak, stopSpeaking, ttsPublicUrl, DEFAULT_TTS_VOICE, prefetchTts, unlockAudio } from './translator.js';
+import { speak, stopSpeaking, ttsPublicUrl, DEFAULT_TTS_VOICE, prefetchTts, unlockAudio, showGlossPop } from './translator.js';
 import { openWordModal, openModal, animateGridWrap, EYE_SVG, EYE_OFF_SVG } from './ui.js';
 import { initTextCreate, startTextAudio } from './text-create.js';
 import { setupPullRefresh } from './pull-refresh.js';
@@ -44,9 +44,10 @@ async function loadTextBody(id) {
   bodyState.set(id, 'loading');
   try {
     await window._supabaseReady;
-    const { data, error } = await supa.from('texts').select('text, text_en, text_es, audio_url').eq('id', id).single();
+    const { data, error } = await supa.from('texts').select('audio_url, content').eq('id', id).single();
     if (error) throw error;
-    bodyCache.set(id, { zh: data.text || '', en: data.text_en || '', es: data.text_es || '', audioUrl: data.audio_url || '' });
+    if (!data.content?.paragraphs?.length) throw new Error('text has no content');
+    bodyCache.set(id, { audioUrl: data.audio_url || '', content: data.content });
     bodyState.delete(id);
   } catch (e) {
     console.error('text failed to load:', e);
@@ -57,10 +58,6 @@ async function loadTextBody(id) {
 
 // Title in the app language (Chinese title stays the main line; this is the gloss).
 const glossTitle = x => (state.lang === 'es' ? x.title_es : x.title_en) || x.title_en || x.title_es || '';
-
-// Any line break (single or blank-line separated, real or a literal "\n" typed
-// into the database) starts a new paragraph, so dialogues render one line each.
-const paragraphsOf = s => String(s).split(/(?:\r?\n|\\n|\u2028|\u2029)+/).map(p => p.trim()).filter(Boolean);
 
 let openId = null;
 
@@ -142,7 +139,7 @@ function applyAudioUrls(rows) {
     const doc = bodyCache.get(r.id);
     if (doc && doc.audioUrl !== r.audio_url) {   // forget the old "no audio" answer
       doc.audioUrl = r.audio_url;
-      delete doc.clips; delete doc.speakers;
+      delete doc.clips; delete doc.lineMap;
     }
   }
   if (!changed) return;
@@ -322,13 +319,11 @@ function esc(s) {
   return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-/* ── Tokenizer ──
-   Text segmented with "|" is used as-is (see SEP). Otherwise: forward maximum
-   matching against state.WORDS: at each Han character take the
-   longest word in the table that starts there. Anything else (punctuation,
-   digits, Latin, unknown Han) passes through as plain text. */
+/* ── Dictionary lookup ──
+   word -> row of the `words` table (HSK level, pinyin, meaning). The text itself is
+   already tokenized (see texts.content), so nothing is segmented here. */
 const HAN = /\p{Script=Han}/u;
-let _lookup = null, _lookupSrc = null, _maxLen = 1;
+let _lookup = null, _lookupSrc = null;
 
 function wordLookup() {
   const src = state.WORDS;
@@ -336,105 +331,71 @@ function wordLookup() {
   if (_lookup && _lookupSrc === src && _lookup.size) return _lookup;
   _lookup = new Map();
   _lookupSrc = src;
-  _maxLen = 1;
   for (const w of src) {
     const key = w.word;
     if (!key) continue;
     const prev = _lookup.get(key);
     // Homographs: keep the most frequent entry.
     if (!prev || (w.frequency ?? 0) > (prev.frequency ?? 0)) _lookup.set(key, w);
-    const n = [...key].length;
-    if (n > _maxLen) _maxLen = n;
   }
   return _lookup;
 }
 
-// Pre-segmented text: "|" marks word boundaries, so no guessing is needed —
-// each chunk is simply looked up in `words`. Plain text without any "|" falls
-// back to the automatic segmentation below.
-const SEP = '|';
+const pyCell = (c, p) => `<span class="tx-c">${esc(c)}<span class="tx-p" aria-hidden="true">${esc(p)}</span></span>`;
 
-export function tokenize(str) {
-  const map = wordLookup();
-  if (str.includes(SEP)) {
-    return str.split(SEP).filter(Boolean)
-      .map(chunk => (map && map.has(chunk)) ? { text: chunk, word: map.get(chunk) } : { text: chunk });
-  }
-  const chars = [...str];
-  const out = [];
-  let plain = '';
-  const flush = () => { if (plain) { out.push({ text: plain }); plain = ''; } };
-
-  for (let i = 0; i < chars.length;) {
-    if (map && HAN.test(chars[i])) {
-      let hit = null;
-      for (let n = Math.min(_maxLen, chars.length - i); n >= 1; n--) {
-        const cand = chars.slice(i, i + n).join('');
-        if (map.has(cand)) { hit = { text: cand, word: map.get(cand) }; break; }
-      }
-      if (hit) {
-        flush();
-        out.push(hit);
-        i += [...hit.text].length;
-        continue;
-      }
-    }
-    plain += chars[i++];
-  }
-  flush();
-  return out;
-}
-
-// Han characters outside `words` still get pinyin from the characters table.
-function plainHTML(text) {
-  return [...text].map(ch => {
-    const py = HAN.test(ch) ? state.CHARACTERS?.find(c => c.char === ch)?.pinyin : null;
-    return py ? `<span class="tx-c">${esc(ch)}<span class="tx-p" aria-hidden="true">${esc(py)}</span></span>` : esc(ch);
-  }).join('');
-}
-
-// Word pinyin is placed one syllable per character when the counts match
-// ("zǎo fàn" over 早饭), so long pinyin never spills over the next word.
-// Otherwise (儿化, apostrophes…) it is centred over the whole word.
-function wordInnerHTML(text, pinyin) {
+// One pinyin syllable per character of `text` ('' for a character that has none), or null when
+// the pinyin does not line up with the characters. 儿化: 儿 is written but its sound joins the
+// previous syllable (点儿 -> "diǎnr"), so it has no syllable of its own.
+function syllablesFor(text, pinyin) {
   const chars = [...text];
-  const syl   = String(pinyin ?? '').trim().split(/\s+/).filter(Boolean);
-  if (chars.length > 1 && syl.length === chars.length) {
-    return `<span class="tx-b">${chars.map((c, i) =>
-      `<span class="tx-c">${esc(c)}<span class="tx-p" aria-hidden="true">${esc(syl[i])}</span></span>`).join('')}</span>`;
+  const syl = String(pinyin ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!syl.length) return null;
+  if (syl.length === chars.length) return syl;
+  if (syl.length < chars.length) {
+    let k = 0;
+    const out = chars.map((c, i) => (c === '儿' && i > 0 && k > 0 && /r$/.test(syl[k - 1])) ? '' : (syl[k++] ?? ''));
+    if (k === syl.length) return out;
   }
-  return `<span class="tx-b">${esc(text)}</span><span class="tx-p" aria-hidden="true">${esc(pinyin ?? '')}</span>`;
+  return null;
 }
 
+// Last-resort pinyin for a word the content gave none for (and the dictionary does not have):
+// the characters table's, character by character; null if any Han character is missing there.
+function charsPinyin(text) {
+  const parts = [...text].map(ch => (HAN.test(ch) ? charRow(ch)?.pinyin : ''));
+  return parts.some(p => p == null) ? null : parts.filter(Boolean).join(' ');
+}
+
+// Word pinyin is placed one syllable per character when it lines up ("zǎo fàn" over 早饭), so
+// long pinyin never spills over the next word. Otherwise it is centred over the whole word.
+// `boxed`: wrap the word in `.tx-b`, which is where the HSK underline and the known / review
+// background are painted. Words the dictionary lacks are not boxed, so they get neither.
+function wordInnerHTML(text, pinyin, boxed = true) {
+  const chars = [...text];
+  const box = html => (boxed ? `<span class="tx-b">${html}</span>` : html);
+  const syl = chars.length > 1 ? syllablesFor(text, pinyin) : null;
+  if (syl) return box(chars.map((c, i) => pyCell(c, syl[i])).join(''));
+  return box(esc(text)) + `<span class="tx-p" aria-hidden="true">${esc(pinyin ?? '')}</span>`;
+}
+
+// Per-word English / Spanish meaning stored in texts.content, kept on the element so a
+// tap can show it for words that have no dictionary entry.
+const glossAttrs = tok => (tok.en || tok.es)
+  ? ` data-g-en="${esc(tok.en || '')}" data-g-es="${esc(tok.es || '')}"` : '';
+
+// A token of the content that has Chinese characters IS a word, whether or not the dictionary
+// knows it: that is what the underline, the background, the tap and the read-aloud highlight
+// apply to. `tok.word` is the dictionary row, if there is one: it only adds the HSK level
+// (underline colour) and the known / review state. A word the dictionary lacks (a name, a
+// compound…) is still tappable, has its pinyin and is highlighted while read aloud, but gets
+// no underline and no background. Punctuation, digits and Latin letters are plain text.
 function tokenHTML(tok) {
-  return tok.word
-    ? `<span class="tx-w tx-h${tok.word.hsk ?? 0}${state.known.has(tok.text) ? ' tx-known' : state.unknown.has(tok.text) ? ' tx-review' : ''}" data-w="${esc(tok.text)}">${wordInnerHTML(tok.text, tok.word.pinyin)}</span>`
-    : tok.han ? `<span class="tx-u">${plainHTML(tok.text)}</span>`
-    : plainHTML(tok.text);
-}
-
-/* ── Sentences ──
-   A Chinese sentence ends at 。！？ (plus any closing quotes/brackets right
-   after it). Translations are split the same way on . ! ? and matched to the
-   Chinese sentences of the same paragraph by position. */
-const ZH_END  = /^[。！？!?…]$/;
-const CLOSERS = /^[”’」』）)》\]"']$/;
-
-// A run of Han characters that isn't a dictionary word: every character found in the
-// characters table becomes its own tappable unit (HSK level + known / review colour,
-// opens the character sheet); the rest stay together as one plain `han` token.
-function hanRunTokens(run) {
-  const chars = state.CHARACTERS;
-  const out = [];
-  let plain = '';
-  const flush = () => { if (plain) { out.push({ text: plain, han: true }); plain = ''; } };
-  for (const ch of run) {
-    const row = chars?.length ? charRow(ch) : null;
-    if (row) { flush(); out.push({ text: ch, word: row, isChar: true }); }
-    else plain += ch;
-  }
-  flush();
-  return out;
+  if (!tok.isWord) return esc(tok.text);
+  const row = tok.word;
+  const status = row ? (state.known.has(tok.text) ? ' tx-known' : state.unknown.has(tok.text) ? ' tx-review' : '') : '';
+  const py = tok.py ?? row?.pinyin ?? charsPinyin(tok.text) ?? '';
+  const cls = row ? `tx-w tx-h${row.hsk ?? 0}${status}` : 'tx-w';
+  return `<span class="${cls}" data-w="${esc(tok.text)}"${glossAttrs(tok)}>${wordInnerHTML(tok.text, py, !!row)}</span>`;
 }
 
 let _charMap = null, _charSrc = null;
@@ -448,54 +409,47 @@ function charRow(ch) {
   return _charMap.get(ch) || null;
 }
 
-function sentencesOf(tokens) {
-  // Plain (non-word) chunks are split per character so punctuation inside them
-  // can end a sentence. Rendering is unchanged: plainHTML is per character anyway.
-  // Runs of Han characters stay together (one `han` token, e.g. a name not in
-  // `words`) so they can be lit as a unit while the text is read aloud.
-  const toks = tokens.flatMap(t => t.word ? [t]
-    : (t.text.match(/\p{Script=Han}+|[^\p{Script=Han}]/gu) || [])
-        .flatMap(c => HAN.test(c) ? hanRunTokens(c) : [{ text: c }]));
-  const out = [];
-  let cur = [], ended = false;
-  for (const tok of toks) {
-    if (ended && !CLOSERS.test(tok.text) && !ZH_END.test(tok.text)) { out.push(cur); cur = []; ended = false; }
-    cur.push(tok);
-    if (ZH_END.test(tok.text)) ended = true;
-  }
-  if (cur.length) out.push(cur);
-  return out;
+/* ── Structured content (texts.content) ──
+   { version, paragraphs: [{ sentences: [{ tokens: [{ w, py?, en?, es? }], en, es }] }] }
+   Everything the reader shows comes from here, exactly as DeepSeek returned it: the
+   sentences, the words (with contextual pinyin and EN / ES meaning) and the translation of
+   every sentence. Nothing is computed from the text. HSK level and known / review status are
+   not stored: they are looked up by word when painting. */
+const parasOf = doc => doc.content?.paragraphs || [];
+
+// The sentences of paragraph `pi` as arrays of render tokens.
+function paraSentences(doc, pi) {
+  const map = wordLookup();
+  return (parasOf(doc)[pi]?.sentences || []).map(s => (s.tokens || []).map(k => {
+    const tok = { text: k.w, isWord: HAN.test(k.w), word: map?.get(k.w) };
+    if (k.py) tok.py = k.py;
+    if (k.en) tok.en = k.en;
+    if (k.es) tok.es = k.es;
+    return tok;
+  }));
 }
 
-// "|" in a translated paragraph marks sentence boundaries explicitly (one piece
-// per Chinese sentence). Without it, the paragraph is split on . ! ? instead.
-function splitTranslation(p) {
-  if (String(p).includes(SEP)) return String(p).split(SEP).map(s => s.trim()).filter(Boolean);
-  return (String(p).match(/[^.!?…]+(?:[.!?…]+["”’)»\]]*|$)/g) || [])
-    .map(s => s.trim()).filter(Boolean);
-}
-
-function paragraphHTML(p, pi) {
-  const sents = sentencesOf(tokenize(p));
-  return `<p data-p="${pi}" data-n="${sents.length}">`
-    + sents.map((s, si) => `<span class="tx-s" data-s="${si}">${s.map(tokenHTML).join('')}</span>`).join('')
+function paragraphHTML(doc, pi) {
+  return `<p data-p="${pi}">`
+    + paraSentences(doc, pi).map((s, si) => `<span class="tx-s" data-s="${si}">${s.map(tokenHTML).join('')}</span>`).join('')
     + '</p>';
 }
 
-// Translation of the text in the app language (falls back to the other one).
-function translationOf(doc) {
-  return (state.lang === 'es' ? doc.es : doc.en) || doc.en || doc.es || '';
+// Text of a sentence / paragraph in the app language (falls back to the other one).
+const pickLang = o => (state.lang === 'es' ? o?.es : o?.en) || o?.en || o?.es || '';
+
+// Translation of sentence `si` of paragraph `pi`, or null.
+function sentenceTranslation(doc, pi, si) {
+  const text = pickLang(parasOf(doc)[pi]?.sentences?.[si]);
+  return text ? { text } : null;
 }
 
-// Translation for sentence `si` of paragraph `pi`. When the translated paragraph
-// has a different number of sentences, the whole paragraph is returned instead.
-function sentenceTranslation(doc, pi, si, n) {
-  const para = paragraphsOf(translationOf(doc))[pi];
-  if (!para) return null;
-  const sents = splitTranslation(para);
-  return sents.length === n ? { text: sents[si], whole: false } : { text: para, whole: true };
-}
+// Translation of a whole paragraph: its sentences' translations, in order.
+const paraTranslation = (doc, pi) => (parasOf(doc)[pi]?.sentences || []).map(pickLang).filter(Boolean).join(' ');
+const hasTranslation = doc => parasOf(doc).some((_, pi) => paraTranslation(doc, pi));
 
+// Language of the translation shown: the app's, unless the text has no Spanish at all.
+const trLang = doc => (state.lang === 'es' && parasOf(doc).some(p => p.sentences?.some(s => s.es))) ? 'es' : 'en';
 function paintTr(html, empty) {
   const box = document.getElementById('textsTr');
   if (!box) return;
@@ -517,7 +471,7 @@ function paintSentenceTr(pi, si) {
   const doc = openId != null ? bodyCache.get(openId) : null;
   const pEl = document.querySelector(`#texts-content .tx-page-zh p[data-p="${pi}"]`);
   if (!doc || !pEl) return;
-  const tr = sentenceTranslation(doc, pi, si, Number(pEl.dataset.n));
+  const tr = sentenceTranslation(doc, pi, si);
   paintTr(esc(tr ? tr.text : t('texts.trNone')), !tr);
 }
 
@@ -768,14 +722,11 @@ function wireSentencePress(host, doc) {
       if (navigator.vibrate) navigator.vibrate(30);
       if (sEl.classList.contains('sel')) { clearSentence(); return; }   // second long-press hides it
       const pEl = sEl.closest('p');
-      const tr  = sentenceTranslation(doc, Number(pEl.dataset.p), Number(sEl.dataset.s), Number(pEl.dataset.n));
+      const tr  = sentenceTranslation(doc, Number(pEl.dataset.p), Number(sEl.dataset.s));
       host.querySelectorAll('.tx-s.sel').forEach(x => x.classList.remove('sel'));
-      if (tr && tr.whole) pEl.querySelectorAll('.tx-s').forEach(x => x.classList.add('sel'));
-      else sEl.classList.add('sel');
+      sEl.classList.add('sel');
       paintTr(esc(tr ? tr.text : t('texts.trNone')), !tr);
-      // Whole-paragraph selection (translation not split per sentence) reads from its start.
-      listenFromSelection(Number(pEl.dataset.p), tr && tr.whole ? 0 : Number(sEl.dataset.s));
-    }, 450);
+      listenFromSelection(Number(pEl.dataset.p), Number(sEl.dataset.s));    }, 450);
   };
   host.onpointermove = e => {
     if (timer && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) cancel();
@@ -792,7 +743,12 @@ function onWordTap(e) {
   if (w) { openWordModal(w); return; }
   // Not a dictionary word: a single character opens the character sheet.
   const ch = charRow(el.dataset.w);
-  if (ch) openModal(ch);
+  if (ch) { openModal(ch); return; }
+  // Neither: just its translation (stored in the text's content, else fetched).
+  if (el.dataset.w) {
+    e.stopPropagation();
+    showGlossPop(el, el.dataset.w, { en: el.dataset.gEn, es: el.dataset.gEs });
+  }
 }
 
 /* ── Read tracking ──
@@ -1166,22 +1122,22 @@ export function renderTexts() {
     return;
   }
   const doc = bodyCache.get(text.id);
-  const trFull = translationOf(doc);
+  const trFull = hasTranslation(doc);
   if (pagerFor !== text.id) { pagerFor = text.id; trPage = false; zhScroll = 0; }   // new text opens on the Chinese page
   host.className = 'texts-reader' + (hlOn ? '' : ' tx-off') + (pyOn ? ' tx-py' : '') + (stOn ? ' tx-st' : '');
-  const zhHTML = paragraphsOf(doc.zh).map(paragraphHTML).join('')
+  const zhHTML = parasOf(doc).map((_, pi) => paragraphHTML(doc, pi)).join('')
     + `<button class="texts-done" type="button"></button>`;
 
   if (trFull) {
     // Two pages side by side: the full translation sits to the RIGHT of the
     // Chinese text, so swiping left slides it in (and swiping right goes back).
-    const trHTML = paragraphsOf(trFull)
-      .map(p => `<p>${esc(p.split(SEP).map(s => s.trim()).filter(Boolean).join(' '))}</p>`).join('');
+    const trHTML = parasOf(doc).map((_, pi) => paraTranslation(doc, pi)).filter(Boolean)
+      .map(p => `<p>${esc(p)}</p>`).join('');
     host.innerHTML = `
       <div class="tx-pager">
         <div class="tx-track">
-          <div class="tx-page tx-page-zh" lang="zh"><div class="texts-tr" id="textsTr" aria-live="polite" lang="${state.lang === 'es' && doc.es ? 'es' : 'en'}"></div>${zhHTML}</div>
-          <div class="tx-page tx-page-tr" lang="${state.lang === 'es' && doc.es ? 'es' : 'en'}">${trHTML}</div>
+          <div class="tx-page tx-page-zh" lang="zh"><div class="texts-tr" id="textsTr" aria-live="polite" lang="${trLang(doc)}"></div>${zhHTML}</div>
+          <div class="tx-page tx-page-tr" lang="${trLang(doc)}">${trHTML}</div>
         </div>
       </div>`;
   } else {
@@ -1236,35 +1192,18 @@ export function toggleTextStatus() {
    Sentences (not the whole passage) go to TTS so requests stay short and cache
    well. A run token lets a tap on the button, closing the text or leaving the
    tab cancel the queue. */
-// Google Mandarin voices (Wavenet = best quality, for the main cast; Standard
-// for secondary roles). `pitch` only matters for the Web Speech fallback.
-const V = {
-  WA: { name: 'cmn-CN-Wavenet-A',  pitch: 1.2  },   // female
-  WB: { name: 'cmn-CN-Wavenet-B',  pitch: 0.8  },   // male
-  WC: { name: 'cmn-CN-Wavenet-C',  pitch: 0.7  },   // male
-  WD: { name: 'cmn-CN-Wavenet-D',  pitch: 1.1  },   // female
-  SA: { name: 'cmn-CN-Standard-A', pitch: 1.3  },   // female
-  SB: { name: 'cmn-CN-Standard-B', pitch: 0.9  },   // male
-  SC: { name: 'cmn-CN-Standard-C', pitch: 0.6  },   // male
-  SD: { name: 'cmn-CN-Standard-D', pitch: 1.0  },   // female
-};
-// Fixed voice per character, so each one sounds the same in every text. Picked
-// so that no two characters sharing a dialogue get the same voice. Only these
-// labels count as speakers: any other "xxx：" (recipe headings, a letter's
-// salutation, narration) is read aloud as normal text.
-const SPEAKER_VOICES = {
-  '玛丽': V.WA, '张红': V.WD, '大卫': V.WB, '李军': V.WC,   // main cast
-  '中村': V.SB,
-  '刘老师': V.SA, '老师': V.SA, '王老师': V.SD,
-  '安娜': V.SD, '妈妈': V.SA, '售货员': V.SD,
-  '警察': V.SC, '画家': V.SC, '工作人员': V.SC, '工人': V.SB,
-  '学生': V.SC, '学生A': V.SD, '学生B': V.SC, '同学': V.SC,
-};
-// Reading speed for passages, synthesized directly by the TTS (the app default
+// Which voice reads each sentence is decided when the audio is generated
+// (supabase/functions/text-audio.js, scripts/build_text_audio.py) and stored per sentence in
+// the audio manifest, so the reader does not need to know who speaks. `pitch` only matters
+// for the Web Speech fallback.
+const VOICE_PITCH = {
+  'cmn-CN-Wavenet-A': 1.2, 'cmn-CN-Wavenet-B': 0.8, 'cmn-CN-Wavenet-C': 0.7, 'cmn-CN-Wavenet-D': 1.1,
+  'cmn-CN-Standard-A': 1.3, 'cmn-CN-Standard-B': 0.9, 'cmn-CN-Standard-C': 0.6, 'cmn-CN-Standard-D': 1.0,
+};// Reading speed for passages, synthesized directly by the TTS (the app default
 // elsewhere is 0.9).
-// NOTE: LISTEN_RATE, SPEAKER_VOICES and the line building in startListen() are
-// mirrored in scripts/build_text_audio.py, which pre-generates each text's
-// audio. Change them together (and re-run the script).
+// NOTE: LISTEN_RATE must match the one in supabase/functions/text-audio.js and
+// scripts/build_text_audio.py, which pre-generate each text's audio (the clip names
+// depend on it). Change them together and regenerate the audio.
 const LISTEN_RATE = 0.75;
 
 // Loads a text's audio manifest (texts.audio_url, built by the script) once:
@@ -1286,19 +1225,18 @@ async function loadClipManifest(doc, id) {
     if (!res.ok) throw new Error('manifest ' + res.status);
     const m = await res.json();
     doc.clips = new Map((m.lines || []).map(l => [`${l.voice}|${l.text}`, ttsPublicUrl(l.path)]));
-    // Speakers outside the fixed cast (new names): { name: voice name }, chosen when
-    // the audio was generated (see supabase/functions/text-audio.js).
-    doc.speakers = m.speakers && typeof m.speakers === 'object' ? m.speakers : {};
+    // What was generated for each sentence, by position: its voice and the spoken text.
+    doc.lineMap = new Map((m.lines || []).map(l => [`${l.p}.${l.s}`, l]));
   } catch (e) {
     console.warn('text audio manifest failed, using live TTS:', e);
     doc.clips = null;
-    doc.speakers = {};
+    doc.lineMap = new Map();
   }
   return doc.clips;
 }
 
 // Voice entry (name + pitch) for a voice name stored in a manifest.
-const voiceByName = name => Object.values(V).find(v => v.name === name) || (name ? { name, pitch: 1 } : null);
+const voiceByName = name => (name ? { name, pitch: VOICE_PITCH[name] ?? 1 } : null);
 let listenRun = 0;
 let listening = false;      // a reading session is active (playing or paused)
 let paused = false;
@@ -1381,44 +1319,31 @@ async function startListen(from) {
   const run = ++listenRun;
   listening = true;
   syncListenBtn();
-  // The manifest comes first: besides the clips it carries the voices of speakers
-  // that are not in the fixed cast, which decide how the lines are built below.
+  // The manifest comes first: besides the clips it says, for each sentence, which voice
+  // reads it and what is spoken (the sentence without a leading speaker label or stage
+  // direction such as "玛丽："), so nothing is worked out here.
   const clips = await loadClipManifest(doc, openId);
   if (run !== listenRun) return;
-  const extraSpeakers = doc.speakers || {};
-  const speakerVoice = label => SPEAKER_VOICES[label] || voiceByName(extraSpeakers[label]);
   // One entry per sentence: the text to speak, where it sits in the DOM, and a
   // timeline of its words (start = share of the sentence's speaking time).
   const lines = [];
-  let voice = null;           // voice of the current speaker (kept across unlabeled lines)
-  paragraphsOf(doc.zh).forEach((p, pi) => sentencesOf(tokenize(p)).forEach((s, si) => {
-    // Dialogue: "玛丽：…" is not read aloud; the label picks the voice instead.
-    // A leading stage direction "（问机场工作人员）" is skipped too.
-    let skip = 0;
-    if (si === 0) {
-      const skipParen = () => {
-        if (!/^[（(]$/.test(s[skip]?.text || '')) return;
-        const close = s.findIndex((x, i) => i > skip && /^[）)]$/.test(x.text));
-        if (close > 0) skip = close + 1;
-      };
-      skipParen();
-      const colon = s.findIndex((x, i) => i >= skip && /^[：:]$/.test(x.text));
-      const label = colon > skip ? s.slice(skip, colon).map(x => x.text).join('').trim() : '';
-      // A speaker line needs something said after the colon: a lone "刘老师："
-      // heading a letter is the salutation, so it is read.
-      const saysSomething = colon >= 0 && s.slice(colon + 1).some(x => HAN.test(x.text));
-      if (label && speakerVoice(label) && saysSomething) {
-        voice = speakerVoice(label);
-        skip = colon + 1;
-      }
-    }
-    const spoken = s.slice(skip);
-    const line = spoken.map(x => x.text).join('').replace(/\s+/g, '').trim();
+  parasOf(doc).forEach((_, pi) => paraSentences(doc, pi).forEach((s, si) => {
+    const full = s.map(x => x.text).join('').replace(/\s+/g, '');
+    // Only trusted while it still is the end of the sentence (i.e. the content is unchanged);
+    // otherwise (or without audio) the whole sentence is read live with the default voice.
+    const gen = doc.lineMap?.get(`${pi}.${si}`);
+    const trusted = !!gen && full.endsWith(gen.text);
+    const line = trusted ? gen.text : full;
+    const voice = trusted ? voiceByName(gen.voice) : null;
     if (!/[\u3400-\u9fff]/.test(line)) return;
-    // Hanzi count 1 each; punctuation is a short pause (0.6). Dictionary words
-    // (.tx-w) and Han runs outside `words` (.tx-u) are the highlight units;
+    // Tokens of the unspoken prefix are skipped (they stay in the DOM, just not highlighted).
+    let skip = 0, unspoken = [...full].length - [...line].length;
+    while (skip < s.length && unspoken > 0) { unspoken -= [...s[skip].text.replace(/\s+/g, '')].length; skip++; }
+    const spoken = s.slice(skip);
+    // Hanzi count 1 each; punctuation is a short pause (0.6). The words of the content
+    // (.tx-w) are the highlight units;
     // `wi` is the unit's index within the whole sentence (skipped ones included).
-    const isUnit = x => x.word || x.han;
+    const isUnit = x => x.isWord;
     let total = 0, wi = 0;
     s.slice(0, skip).forEach(x => { if (isUnit(x)) wi++; });
     const units = [];
@@ -1434,8 +1359,7 @@ async function startListen(from) {
   // Pre-generated audio (texts.audio_url → manifest, loaded above): clips are played
   // straight from Storage. Sentences missing from it fall back to the TTS API.
   const clipFor = L => clips?.get(`${L.voice?.name || DEFAULT_TTS_VOICE}|${L.line}`);
-  // Voices were assigned over the whole text above, so starting midway keeps
-  // every character on the same voice.
+  // Each sentence carries its own voice, so starting midway keeps every character on theirs.
   let start = from ? lines.findIndex(L => L.pi > from.pi || (L.pi === from.pi && L.si >= from.si)) : 0;
   if (start < 0) start = 0;
   for (let i = start; i < lines.length;) {
@@ -1453,7 +1377,7 @@ async function startListen(from) {
       let started = false, audio = null, raf = 0, t0 = 0, shown = -1, words = [];
       let finished = false, wd = 0;
       const host = document.getElementById('texts-content');
-      const pick = () => [...(host?.querySelectorAll(`p[data-p="${L.pi}"] .tx-s[data-s="${L.si}"] :is(.tx-w, .tx-u)`) || [])];
+      const pick = () => [...(host?.querySelectorAll(`p[data-p="${L.pi}"] .tx-s[data-s="${L.si}"] .tx-w`) || [])];
       const sentEl = () => host?.querySelector(`p[data-p="${L.pi}"] .tx-s[data-s="${L.si}"]`);
       let cleanupPlaying = null;   // removes the 'playing' listener from the shared <audio>
       const clear = () => { cancelAnimationFrame(raf); cleanupPlaying?.(); cleanupPlaying = null; setPlaying(null); setReadingSentence(null); };
@@ -1570,34 +1494,42 @@ function setPlaying(el) {
   }
 }
 
-// Removes the saved audio of a deleted text from the `tts` bucket: its manifest and
-// its sentence clips. Clips are shared by content (same voice + rate + sentence), so
-// a clip is kept when another text still contains that sentence.
+// The clip paths listed in a manifest. A missing manifest (404) lists nothing. `strict`: a
+// manifest that exists but cannot be read throws, so the caller doesn't assume "unused".
+async function readManifestClips(url, strict = false) {
+  const res = await fetch(url, { cache: 'no-store' }).catch(() => null);
+  if (res?.status === 404) return new Set();
+  const m = res?.ok ? await res.json().catch(() => null) : null;
+  if (!m && strict) throw new Error('manifest ' + (res?.status ?? 'network error'));
+  return new Set((Array.isArray(m?.lines) ? m.lines : []).map(l => l?.path).filter(Boolean));
+}
+
+// Removes the saved audio of a deleted text from the `tts` bucket: its manifest and its
+// sentence clips. Clips are named by content (voice + rate + sentence), so two texts with the
+// same sentence and voice share one clip: a clip is kept when another text's manifest lists
+// it. If another manifest can't be read, no clip is touched (only this text's manifest goes).
 async function deleteTextAudio(row) {
   const paths = [`texts/${row.id}.json`];
-  if (row.audio_url) {
-    const res = await fetch(row.audio_url, { cache: 'no-store' }).catch(() => null);
-    const manifest = res?.ok ? await res.json().catch(() => null) : null;
-    const lines = Array.isArray(manifest?.lines) ? manifest.lines : [];
-    if (lines.length) {
-      // Normalised like the clip text: no whitespace, no "|" markers.
-      const { data: others, error } = await supa.from('texts').select('text').neq('id', row.id);
-      if (error) throw error;   // can't tell what is shared: leave the clips alone
-      const norm = s => String(s || '').replace(/[\s|]+/g, '');
-      const haystack = (others || []).map(o => norm(o.text));
-      for (const ln of lines) {
-        if (!ln.path || !ln.text) continue;
-        if (!haystack.some(h => h.includes(ln.text))) paths.push(ln.path);
-      }
+  const mine = row.audio_url ? await readManifestClips(row.audio_url) : new Set();
+  if (mine.size) {
+    try {
+      const { data: others, error } = await supa.from('texts').select('id, audio_url')
+        .neq('id', row.id).not('audio_url', 'is', null);
+      if (error) throw error;
+      const used = new Set();
+      await Promise.all((others || []).map(async o => {
+        for (const path of await readManifestClips(o.audio_url, true)) used.add(path);
+      }));
+      for (const path of mine) if (!used.has(path)) paths.push(path);
+    } catch (e) {
+      console.warn('could not tell which clips are shared, keeping them:', e);
     }
   }
-  const unique = [...new Set(paths)];
-  for (let i = 0; i < unique.length; i += 100) {
-    const { error } = await supa.storage.from('tts').remove(unique.slice(i, i + 100));
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await supa.storage.from('tts').remove(paths.slice(i, i + 100));
     if (error) throw error;
   }
 }
-
 // Admin: permanently deletes the open text from the database. Its "read" marks go
 // with it (text_progress.text_id is `on delete cascade`). Its saved audio (manifest
 // and unshared sentence clips) is removed too.
@@ -1640,6 +1572,9 @@ export function closeText() {
 // in the open text right away, in place, so scroll position, the pager and any
 // open translation are untouched.
 export function syncTextWordStatus(word) {
+  // Only dictionary words carry a known / review background (the status set is shared with the
+  // characters, so a character that merely equals a non-dictionary word must not light it up).
+  if (!wordLookup()?.has(word)) return;
   document.querySelectorAll('#texts-content .tx-w').forEach(el => {
     if (el.dataset.w !== word) return;
     el.classList.toggle('tx-known', state.known.has(word));

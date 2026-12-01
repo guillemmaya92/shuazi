@@ -1,0 +1,1433 @@
+{
+ "version": 1,
+ "paragraphs": [
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "昨天",
+       "py": "zuó tiān",
+       "en": "yesterday",
+       "es": "ayer"
+      },
+      {
+       "w": "晚上",
+       "py": "wǎn shang",
+       "en": "evening",
+       "es": "noche"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "去",
+       "py": "qù",
+       "en": "go",
+       "es": "ir"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "watch",
+       "es": "ver"
+      },
+      {
+       "w": "了",
+       "py": "le"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "uno"
+      },
+      {
+       "w": "场",
+       "py": "chǎng",
+       "en": "performance",
+       "es": "función"
+      },
+      {
+       "w": "京剧",
+       "py": "jīng jù",
+       "en": "Peking opera",
+       "es": "ópera de Pekín"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Yesterday evening, I went to watch a Peking opera.",
+     "es": "Ayer por la noche fui a ver una ópera de Pekín."
+    },
+    {
+     "tokens": [
+      {
+       "w": "演员",
+       "py": "yǎn yuán",
+       "en": "actor",
+       "es": "actor"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "表演",
+       "py": "biǎo yǎn",
+       "en": "performance",
+       "es": "actuación"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "精彩",
+       "py": "jīng cǎi",
+       "en": "brilliant",
+       "es": "brillante"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "可是",
+       "py": "kě shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "una"
+      },
+      {
+       "w": "句",
+       "py": "jù",
+       "en": "sentence",
+       "es": "frase"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "even",
+       "es": "ni"
+      },
+      {
+       "w": "没",
+       "py": "méi",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "hear",
+       "es": "oír"
+      },
+      {
+       "w": "明白",
+       "py": "míng bai",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "演出",
+       "py": "yǎn chū",
+       "en": "performance",
+       "es": "espectáculo"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "内容",
+       "py": "nèi róng",
+       "en": "content",
+       "es": "contenido"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "is",
+       "es": "es"
+      },
+      {
+       "w": "什么",
+       "py": "shén me",
+       "en": "what",
+       "es": "qué"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "完全",
+       "py": "wán quán",
+       "en": "completely",
+       "es": "completamente"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "知道",
+       "py": "zhī dào",
+       "en": "know",
+       "es": "saber"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "The actors' performance was brilliant, but I didn't understand a single sentence; I have no idea at all what the content of the performance was.",
+     "es": "La actuación de los actores fue brillante, pero no entendí ni una sola frase; no tengo ni idea de cuál era el contenido del espectáculo."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "一年",
+       "py": "yī nián",
+       "en": "one year",
+       "es": "un año"
+      },
+      {
+       "w": "以前",
+       "py": "yǐ qián",
+       "en": "before",
+       "es": "antes"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "曾经",
+       "py": "céng jīng",
+       "en": "once",
+       "es": "una vez"
+      },
+      {
+       "w": "看过",
+       "py": "kàn guò",
+       "en": "watched",
+       "es": "vi"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "un"
+      },
+      {
+       "w": "场",
+       "py": "chǎng",
+       "en": "classifier",
+       "es": "clasificador"
+      },
+      {
+       "w": "京剧",
+       "py": "jīng jù",
+       "en": "Peking opera",
+       "es": "ópera de Pekín"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "当时",
+       "py": "dāng shí",
+       "en": "at that time",
+       "es": "en ese momento"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "什么",
+       "py": "shén me",
+       "en": "anything",
+       "es": "nada"
+      },
+      {
+       "w": "都",
+       "py": "dōu",
+       "en": "all",
+       "es": "todo"
+      },
+      {
+       "w": "没",
+       "py": "méi",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "听懂",
+       "py": "tīng dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "A year ago, I once watched a Peking opera, and at that time, I didn't understand anything either.",
+     "es": "Hace un año, una vez vi una ópera de Pekín, y en ese momento, tampoco entendí nada."
+    },
+    {
+     "tokens": [
+      {
+       "w": "但是",
+       "py": "dàn shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "可以",
+       "py": "kě yǐ",
+       "en": "can",
+       "es": "puedo"
+      },
+      {
+       "w": "原谅",
+       "py": "yuán liàng",
+       "en": "forgive",
+       "es": "perdonar"
+      },
+      {
+       "w": "自己",
+       "py": "zì jǐ",
+       "en": "myself",
+       "es": "mí mismo"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "那时候",
+       "py": "nà shí hou",
+       "en": "at that time",
+       "es": "en ese entonces"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "刚",
+       "py": "gāng",
+       "en": "just",
+       "es": "acababa"
+      },
+      {
+       "w": "开始",
+       "py": "kāi shǐ",
+       "en": "start",
+       "es": "empezar"
+      },
+      {
+       "w": "学习",
+       "py": "xué xí",
+       "en": "study",
+       "es": "estudiar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "知道",
+       "py": "zhī dào",
+       "en": "know",
+       "es": "conocer"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "particle",
+       "es": "partícula"
+      },
+      {
+       "w": "词",
+       "py": "cí",
+       "en": "words",
+       "es": "palabras"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "少",
+       "py": "shǎo",
+       "en": "few",
+       "es": "pocas"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "而且",
+       "py": "ér qiě",
+       "en": "moreover",
+       "es": "además"
+      },
+      {
+       "w": "听力",
+       "py": "tīng lì",
+       "en": "listening",
+       "es": "comprensión auditiva"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "太",
+       "py": "tài",
+       "en": "too",
+       "es": "muy"
+      },
+      {
+       "w": "好",
+       "py": "hǎo",
+       "en": "good",
+       "es": "buena"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "和",
+       "py": "hé",
+       "en": "with",
+       "es": "con"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "、"
+      },
+      {
+       "w": "辅导",
+       "py": "fǔ dǎo",
+       "en": "tutor",
+       "es": "tutor"
+      },
+      {
+       "w": "聊天儿",
+       "py": "liáo tiānr",
+       "en": "chat",
+       "es": "charlar"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "particle",
+       "es": "partícula"
+      },
+      {
+       "w": "时候",
+       "py": "shí hou",
+       "en": "time",
+       "es": "momento"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "经常",
+       "py": "jīng cháng",
+       "en": "often",
+       "es": "a menudo"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "listen",
+       "es": "escuchar"
+      },
+      {
+       "w": "不懂",
+       "py": "bù dǒng",
+       "en": "not understand",
+       "es": "no entender"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "But I can forgive myself, because at that time I had just started learning Chinese, knew very few words, and my listening wasn't very good either; when chatting with teachers and tutors, I often didn't understand either.",
+     "es": "Pero puedo perdonarme, porque en ese entonces acababa de empezar a estudiar chino, conocía muy pocas palabras, y además mi comprensión auditiva tampoco era muy buena; cuando charlaba con profesores y tutores, también a menudo no entendía."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "现在",
+       "py": "xiàn zài",
+       "en": "now",
+       "es": "ahora"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "学",
+       "py": "xué",
+       "en": "study",
+       "es": "estudiar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "一年",
+       "py": "yī nián",
+       "en": "one year",
+       "es": "un año"
+      },
+      {
+       "w": "多",
+       "py": "duō",
+       "en": "more",
+       "es": "más"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "词汇量",
+       "py": "cí huì liàng",
+       "en": "vocabulary",
+       "es": "vocabulario"
+      },
+      {
+       "w": "增加",
+       "py": "zēng jiā",
+       "en": "increase",
+       "es": "aumentar"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "很多",
+       "py": "hěn duō",
+       "en": "a lot",
+       "es": "mucho"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "已经",
+       "py": "yǐ jīng",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "可以",
+       "py": "kě yǐ",
+       "en": "can",
+       "es": "poder"
+      },
+      {
+       "w": "用",
+       "py": "yòng",
+       "en": "use",
+       "es": "usar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "进行",
+       "py": "jìn xíng",
+       "en": "conduct",
+       "es": "realizar"
+      },
+      {
+       "w": "一般",
+       "py": "yī bān",
+       "en": "general",
+       "es": "general"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "会话",
+       "py": "huì huà",
+       "en": "conversation",
+       "es": "conversación"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "可以",
+       "py": "kě yǐ",
+       "en": "can",
+       "es": "poder"
+      },
+      {
+       "w": "看懂",
+       "py": "kàn dǒng",
+       "en": "understand by reading",
+       "es": "entender leyendo"
+      },
+      {
+       "w": "电视",
+       "py": "diàn shì",
+       "en": "television",
+       "es": "televisión"
+      },
+      {
+       "w": "节目",
+       "py": "jié mù",
+       "en": "program",
+       "es": "programa"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "听懂",
+       "py": "tīng dǒng",
+       "en": "understand by listening",
+       "es": "entender escuchando"
+      },
+      {
+       "w": "新闻",
+       "py": "xīn wén",
+       "en": "news",
+       "es": "noticias"
+      },
+      {
+       "w": "广播",
+       "py": "guǎng bō",
+       "en": "broadcast",
+       "es": "radio"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Now I have been studying Chinese for more than a year, my vocabulary has increased a lot, and I can already hold general conversations in Chinese, understand TV programs, and understand news broadcasts.",
+     "es": "Ahora llevo más de un año estudiando chino, mi vocabulario ha aumentado mucho, y ya puedo mantener conversaciones generales en chino, entender programas de televisión y entender las noticias de la radio."
+    },
+    {
+     "tokens": [
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "一直",
+       "py": "yī zhí",
+       "en": "always",
+       "es": "siempre"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "满意",
+       "py": "mǎn yì",
+       "en": "satisfied",
+       "es": "satisfecho"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "以为",
+       "py": "yǐ wéi",
+       "en": "think",
+       "es": "pensar"
+      },
+      {
+       "w": "自己",
+       "py": "zì jǐ",
+       "en": "oneself",
+       "es": "uno mismo"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "已经",
+       "py": "yǐ jīng",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "取得",
+       "py": "qǔ dé",
+       "en": "achieve",
+       "es": "lograr"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "大",
+       "py": "dà",
+       "en": "big",
+       "es": "grande"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "进步",
+       "py": "jìn bù",
+       "en": "progress",
+       "es": "progreso"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "可是",
+       "py": "kě shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "为什么",
+       "py": "wèi shén me",
+       "en": "why",
+       "es": "por qué"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "watch",
+       "es": "ver"
+      },
+      {
+       "w": "京剧",
+       "py": "jīng jù",
+       "en": "Peking opera",
+       "es": "ópera de Pekín"
+      },
+      {
+       "w": "时",
+       "py": "shí",
+       "en": "when",
+       "es": "cuando"
+      },
+      {
+       "w": "还是",
+       "py": "hái shì",
+       "en": "still",
+       "es": "todavía"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "uno"
+      },
+      {
+       "w": "句",
+       "py": "jù",
+       "en": "sentence",
+       "es": "frase"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "even",
+       "es": "ni"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "hear",
+       "es": "oír"
+      },
+      {
+       "w": "不懂",
+       "py": "bù dǒng",
+       "en": "not understand",
+       "es": "no entender"
+      },
+      {
+       "w": "呢",
+       "py": "ne",
+       "en": "question particle",
+       "es": "partícula interrogativa"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "I have always been very satisfied, thinking that my Chinese has already made great progress, but why is it that when I watch Peking opera, I still cannot understand a single sentence?",
+     "es": "Siempre he estado muy satisfecho, pensando que mi chino ya ha logrado un gran progreso, pero ¿por qué cuando veo ópera de Pekín todavía no entiendo ni una sola frase?"
+    },
+    {
+     "tokens": [
+      {
+       "w": "难道",
+       "py": "nán dào",
+       "en": "could it be that",
+       "es": "acaso"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "水平",
+       "py": "shuǐ píng",
+       "en": "level",
+       "es": "nivel"
+      },
+      {
+       "w": "还是",
+       "py": "hái shì",
+       "en": "still",
+       "es": "todavía"
+      },
+      {
+       "w": "那么",
+       "py": "nà me",
+       "en": "so",
+       "es": "tan"
+      },
+      {
+       "w": "差",
+       "py": "chà",
+       "en": "poor",
+       "es": "malo"
+      },
+      {
+       "w": "吗",
+       "py": "ma",
+       "en": "question particle",
+       "es": "partícula interrogativa"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "Could it be that my Chinese level is still that poor?",
+     "es": "¿Acaso mi nivel de chino sigue siendo tan malo?"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "今天",
+       "py": "jīn tiān",
+       "en": "today",
+       "es": "hoy"
+      },
+      {
+       "w": "正在",
+       "py": "zhèng zài",
+       "en": "currently",
+       "es": "actualmente"
+      },
+      {
+       "w": "苦恼",
+       "py": "kǔ nǎo",
+       "en": "distressed",
+       "es": "afligido"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "时候",
+       "py": "shí hou",
+       "en": "time",
+       "es": "momento"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "一个",
+       "py": "yī gè",
+       "en": "one",
+       "es": "un"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "朋友",
+       "py": "péng you",
+       "en": "friend",
+       "es": "amigo"
+      },
+      {
+       "w": "来",
+       "py": "lái",
+       "en": "come",
+       "es": "venir"
+      },
+      {
+       "w": "玩儿",
+       "py": "wán r",
+       "en": "play",
+       "es": "jugar"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Today, just when I was feeling distressed, a Chinese friend of mine came over to hang out.",
+     "es": "Hoy, justo cuando estaba afligido, vino un amigo chino mío a pasar el rato."
+    },
+    {
+     "tokens": [
+      {
+       "w": "她",
+       "py": "tā",
+       "en": "she",
+       "es": "ella"
+      },
+      {
+       "w": "告诉",
+       "py": "gào su",
+       "en": "tell",
+       "es": "decir"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "me",
+       "es": "me"
+      },
+      {
+       "w": "说",
+       "py": "shuō",
+       "en": "say",
+       "es": "decir"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "京剧",
+       "py": "jīng jù",
+       "en": "Peking opera",
+       "es": "ópera de Pekín"
+      },
+      {
+       "w": "不是",
+       "py": "bù shì",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "用",
+       "py": "yòng",
+       "en": "with",
+       "es": "con"
+      },
+      {
+       "w": "现代",
+       "py": "xiàn dài",
+       "en": "modern",
+       "es": "moderno"
+      },
+      {
+       "w": "普通话",
+       "py": "pǔ tōng huà",
+       "en": "Mandarin",
+       "es": "mandarín"
+      },
+      {
+       "w": "唱",
+       "py": "chàng",
+       "en": "sing",
+       "es": "cantar"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "大部分",
+       "py": "dà bù fen",
+       "en": "most",
+       "es": "mayoría"
+      },
+      {
+       "w": "中国人",
+       "py": "zhōng guó rén",
+       "en": "Chinese people",
+       "es": "chinos"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "listen",
+       "es": "escuchar"
+      },
+      {
+       "w": "不懂",
+       "py": "bù dǒng",
+       "en": "not understand",
+       "es": "no entender"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "She told me that Peking opera is not sung in modern Mandarin, and most Chinese people cannot understand it either.",
+     "es": "Ella me dijo que la ópera de Pekín no se canta en mandarín moderno, y que la mayoría de los chinos tampoco la entiende."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "原来",
+       "py": "yuán lái",
+       "en": "so",
+       "es": "así que"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "is",
+       "es": "es"
+      },
+      {
+       "w": "这样",
+       "py": "zhè yàng",
+       "en": "like this",
+       "es": "así"
+      },
+      {
+       "w": "！"
+      }
+     ],
+     "en": "So that's how it is!",
+     "es": "¡Así que es así!"
+    },
+    {
+     "tokens": [
+      {
+       "w": "看起来",
+       "py": "kàn qǐ lái",
+       "en": "it seems",
+       "es": "parece"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "虽然",
+       "py": "suī rán",
+       "en": "although",
+       "es": "aunque"
+      },
+      {
+       "w": "对",
+       "py": "duì",
+       "en": "about",
+       "es": "sobre"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "政治",
+       "py": "zhèng zhì",
+       "en": "politics",
+       "es": "política"
+      },
+      {
+       "w": "、"
+      },
+      {
+       "w": "经济",
+       "py": "jīng jì",
+       "en": "economy",
+       "es": "economía"
+      },
+      {
+       "w": "、"
+      },
+      {
+       "w": "教育",
+       "py": "jiào yù",
+       "en": "education",
+       "es": "educación"
+      },
+      {
+       "w": "和",
+       "py": "hé",
+       "en": "and",
+       "es": "y"
+      },
+      {
+       "w": "社会",
+       "py": "shè huì",
+       "en": "society",
+       "es": "sociedad"
+      },
+      {
+       "w": "情况",
+       "py": "qíng kuàng",
+       "en": "situation",
+       "es": "situación"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "比较",
+       "py": "bǐ jiào",
+       "en": "relatively",
+       "es": "relativamente"
+      },
+      {
+       "w": "了解",
+       "py": "liǎo jiě",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "但是",
+       "py": "dàn shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "对",
+       "py": "duì",
+       "en": "about",
+       "es": "sobre"
+      },
+      {
+       "w": "京剧",
+       "py": "jīng jù",
+       "en": "Peking opera",
+       "es": "ópera de Pekín"
+      },
+      {
+       "w": "艺术",
+       "py": "yì shù",
+       "en": "art",
+       "es": "arte"
+      },
+      {
+       "w": "等",
+       "py": "děng",
+       "en": "etc.",
+       "es": "etc."
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "文化",
+       "py": "wén huà",
+       "en": "culture",
+       "es": "cultura"
+      },
+      {
+       "w": "方面",
+       "py": "fāng miàn",
+       "en": "aspect",
+       "es": "aspecto"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "知识",
+       "py": "zhī shi",
+       "en": "knowledge",
+       "es": "conocimiento"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "还是",
+       "py": "hái shi",
+       "en": "still",
+       "es": "todavía"
+      },
+      {
+       "w": "了解",
+       "py": "liǎo jiě",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "得",
+       "py": "de",
+       "en": "(degree particle)",
+       "es": "(partícula de grado)"
+      },
+      {
+       "w": "太",
+       "py": "tài",
+       "en": "too",
+       "es": "demasiado"
+      },
+      {
+       "w": "少",
+       "py": "shǎo",
+       "en": "little",
+       "es": "poco"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "(change particle)",
+       "es": "(partícula de cambio)"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "It seems that although I understand China's politics, economy, education and social situation relatively well, I still know too little about Chinese culture, such as Peking opera and other arts.",
+     "es": "Parece que, aunque entiendo relativamente bien la política, la economía, la educación y la situación social de China, todavía sé demasiado poco sobre la cultura china, como la ópera de Pekín y otras artes."
+    }
+   ]
+  }
+ ]
+}

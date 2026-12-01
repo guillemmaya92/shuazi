@@ -2,8 +2,10 @@
 //
 // Pre-generates the audio of ONE text (the reader's ▶ button), the same thing
 // scripts/build_text_audio.py does for every text, but callable from the app:
-//   1. Splits the text into sentences and picks a voice per speaker, with the SAME
-//      rules as public/js/texts.js (startListen) and the Python script.
+//   1. Takes the sentences of texts.content (the ones DeepSeek returned, the same the
+//      reader shows) and picks a voice per speaker, with the SAME rules as the Python
+//      script (scripts/build_text_audio.py). The reader does not repeat them: it reads the
+//      voice and the spoken text of each sentence from the manifest.
 //   2. For every sentence, makes sure the clip tts/v1/<sha256(voice|rate|text)>.mp3
 //      exists in Storage, synthesizing it through the `tts` Edge Function if not.
 //   3. Once every clip exists, uploads the manifest tts/texts/<id>.json and stores
@@ -29,7 +31,7 @@
 // Request  (Authorization: Bearer <admin's access_token>):  { id: <texts.id> }
 // Response: 202 { started: true, sentences }   (the work continues after the response)
 
-// ── Must match public/js/texts.js and scripts/build_text_audio.py ────────────
+// ── Must match scripts/build_text_audio.py (and LISTEN_RATE public/js/texts.js) ──
 const LISTEN_RATE = 0.75;
 const DEFAULT_VOICE = "cmn-CN-Wavenet-A";
 const V = {
@@ -43,6 +45,29 @@ const SPEAKER_VOICES = {
   "安娜": V.SD, "妈妈": V.SA, "售货员": V.SD,
   "警察": V.SC, "画家": V.SC, "工作人员": V.SC, "工人": V.SB,
   "学生": V.SC, "学生A": V.SD, "学生B": V.SC, "同学": V.SC,
+  // More typical names and roles for future texts (the same list lives in
+  // scripts/build_text_audio.py: change them together).
+  // Genéricos (HSK: 男/女 y A/B, 甲/乙)
+  "男": V.WB, "女": V.WA, "A": V.WB, "B": V.WA, "甲": V.WB,
+  "乙": V.WA,
+  // Nombres chinos de hombre
+  "小明": V.WB, "小刚": V.WC, "王明": V.SB, "李明": V.SC, "张伟": V.WC,
+  "王平": V.SB, "李华": V.WB,
+  // Nombres chinos de mujer
+  "小红": V.WA, "小丽": V.WD, "丽丽": V.SA, "李丽": V.SD, "李红": V.WD,
+  "王芳": V.SA, "林娜": V.WA, "小美": V.SD,
+  // Nombres extranjeros
+  "马克": V.WC, "约翰": V.WB, "杰克": V.SB, "汤姆": V.WC, "保罗": V.SC,
+  "山本": V.SB, "田中": V.WC, "安妮": V.WD, "汉娜": V.SA, "艾米": V.WA,
+  "琳达": V.WD, "莉莉": V.SD,
+  // Familia
+  "爸爸": V.WC, "爷爷": V.SB, "哥哥": V.WB, "弟弟": V.SC, "儿子": V.SC,
+  "奶奶": V.SA, "姐姐": V.WD, "妹妹": V.SD, "女儿": V.SD,
+  // Oficios y situaciones
+  "先生": V.WB, "小姐": V.WD, "老板": V.WC, "经理": V.WB, "医生": V.WC,
+  "护士": V.SA, "司机": V.SB, "服务员": V.SD, "店员": V.SD, "秘书": V.WD,
+  "同事": V.SC, "顾客": V.SB, "客人": V.SC, "乘客": V.SB, "邻居": V.SC,
+  "病人": V.SC, "导游": V.WB,
 };
 // Voices handed to NEW speakers, in this order (male / female alternating, the
 // best-quality Wavenet voices first). Voices already used by the text's known
@@ -54,11 +79,8 @@ const CONCURRENCY = 4;     // parallel TTS calls
 const JOB_BUDGET_MS = 120_000;   // stop starting new rounds after this; background limit is 150 s (free plan)
 const HEAD_CONCURRENCY = 8;
 
-const ZH_END = new Set([..."。！？!?…"]);
-const CLOSERS = new Set([..."”’」』）)》]\"'"]);
 const HAN_RE = /[\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{3134f}]/u;
 const CJK_RE = /[\u3400-\u9fff]/;
-const PARA_SPLIT = /(?:\r?\n|\\n|\u2028|\u2029)+/;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -96,21 +118,12 @@ async function isAdmin(req, userId) {
   return rows?.[0]?.is_admin === true;
 }
 
-// ── Sentences and speakers (mirror of startListen in texts.js) ───────────────
-const paragraphsOf = (s) => String(s || "").split(PARA_SPLIT).map((p) => p.trim()).filter(Boolean);
-
-// Char-level sentence split: boundaries only depend on punctuation.
-function sentencesOf(paragraph) {
-  const chars = [...paragraph.replaceAll("|", "")];
-  const out = [];
-  let cur = [], ended = false;
-  for (const ch of chars) {
-    if (ended && !CLOSERS.has(ch) && !ZH_END.has(ch)) { out.push(cur); cur = []; ended = false; }
-    cur.push(ch);
-    if (ZH_END.has(ch)) ended = true;
-  }
-  if (cur.length) out.push(cur);
-  return out;
+// ── Sentences and speakers (mirror of build_line in scripts/build_text_audio.py) ─
+// Sentences of every paragraph, as arrays of characters: the ones in texts.content, exactly
+// as DeepSeek returned them and as the reader shows them. Nothing is computed from the text.
+function sentencesOfContent(content) {
+  return (content?.paragraphs || []).map((p) =>
+    (p?.sentences || []).map((s) => [...(Array.isArray(s?.tokens) ? s.tokens.map((k) => k?.w ?? "").join("") : "")]));
 }
 
 // For a paragraph's first sentence: { label, colon, skip } when it starts with
@@ -134,8 +147,8 @@ function speakerLine(s) {
 // (so a letter's "刘老师：" salutation or a repeated heading is not mistaken for one).
 function findNewSpeakers(paras) {
   const count = new Map();
-  for (const p of paras) {
-    const s = sentencesOf(p)[0];
+  for (const sents of paras) {
+    const s = sents[0];
     if (!s) continue;
     const { label, says } = speakerLine(s);
     if (!label || !says || label.length > 8 || /[，。！？、；“”"'（）()\[\]\s]/.test(label)) continue;
@@ -148,8 +161,8 @@ function findNewSpeakers(paras) {
 
 function assignVoices(names, paras) {
   const used = new Set();
-  for (const p of paras) {
-    const s = sentencesOf(p)[0];
+  for (const sents of paras) {
+    const s = sents[0];
     const { label } = s ? speakerLine(s) : {};
     if (label && SPEAKER_VOICES[label]) used.add(SPEAKER_VOICES[label]);
   }
@@ -165,12 +178,12 @@ function assignVoices(names, paras) {
   return speakers;
 }
 
-function buildLines(text, speakers) {
+function buildLines(paras, speakers) {
   const voiceOf = (label) => SPEAKER_VOICES[label] || speakers[label];
   const lines = [];
   let voice = null;
-  paragraphsOf(text).forEach((p, pi) => {
-    sentencesOf(p).forEach((s, si) => {
+  paras.forEach((sents, pi) => {
+    sents.forEach((s, si) => {
       let skip = 0;
       if (si === 0) {
         const sp = speakerLine(s);
@@ -307,13 +320,14 @@ Deno.serve(async (req) => {
 
   try {
     // Validate quickly, so the caller still gets a real error for a bad id / empty text.
-    const r = await fetch(`${base}/rest/v1/texts?select=id,text&id=eq.${id}`, { headers: auth });
+    const r = await fetch(`${base}/rest/v1/texts?select=id,content&id=eq.${id}`, { headers: auth });
     const rows = r.ok ? await r.json() : [];
     if (!rows.length) return json({ error: "Text not found" }, 404);
 
-    const paras = paragraphsOf(rows[0].text);
+    if (!rows[0].content?.paragraphs?.length) return json({ error: "The text has no content (run scripts/backfill_text_content.py)" }, 422);
+    const paras = sentencesOfContent(rows[0].content);
     const speakers = assignVoices(findNewSpeakers(paras), paras);
-    const lines = buildLines(rows[0].text, speakers);
+    const lines = buildLines(paras, speakers);
     if (!lines.length) return json({ error: "The text has no sentences to read" }, 422);
     for (const ln of lines) ln.path = await clipPath(ln.voice, ln.text);
 

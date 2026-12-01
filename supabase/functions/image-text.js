@@ -1,15 +1,14 @@
 // Supabase Edge Function: image-text
 //
-// Reads the text out of 1 to 5 photos for the Translator. A vision model transcribes
-// the images (DeepSeek's official API has no vision, so this goes through OpenRouter
-// with DeepSeek V4.1 Flash, like text-import). The client then sends the transcription
-// to the `translator` function, where DeepSeek translates it.
+// Reads the text out of 1 to 5 photos for the Translator. DeepSeek (deepseek-flash, which
+// accepts images) transcribes them, through the official API like text-import. The client
+// then sends the transcription to the `translator` function, where DeepSeek translates it.
 //
 // Deploy via the Supabase dashboard (paste this file's contents), or with the CLI
 // after placing it at supabase/functions/image-text/index.ts.
 // Secrets:
-//   OPENROUTER_API_KEY = sk-or-v1-...
-//   VISION_MODEL       = optional, defaults to deepseek/deepseek-v4.1-flash
+//   DEEPSEEK_API_KEY = sk-...                       (official API, https://api.deepseek.com)
+//   DEEPSEEK_MODEL   = optional, defaults to deepseek-flash (same as the other functions)
 // SUPABASE_URL and SUPABASE_ANON_KEY are provided by the Supabase runtime.
 //
 // Request  (Authorization: Bearer <user access_token>; signed-in users only):
@@ -18,7 +17,8 @@
 //   { text }                      the transcription, paragraphs separated by "\n"
 //   { error, detail? }            (4xx/5xx)
 
-const VISION_MODEL = Deno.env.get("VISION_MODEL")?.trim() || "deepseek/deepseek-v4.1-flash";
+const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+const DEEPSEEK_MODEL = Deno.env.get("DEEPSEEK_MODEL")?.trim() || "deepseek-flash";
 const MAX_IMAGES = 5;                // keep in sync with the client
 const MAX_IMAGE_CHARS = 8_000_000;   // ~6 MB per image once base64-encoded
 const MAX_TOTAL_IMAGE_CHARS = 24_000_000;
@@ -59,18 +59,25 @@ function parseModelJson(content) {
   return null;
 }
 
-// POST to OpenRouter with retries on 429/5xx/network errors.
-async function openRouter(key, body) {
+// POST to the official DeepSeek API with retries on 429/5xx/network errors. Thinking is
+// disabled (it can leave `content` empty and eats the token budget) and JSON mode is on:
+// the reply shape is described in the prompt, not enforced by a schema.
+async function deepseek(key, body) {
   let lastErr;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      const resp = await fetch(DEEPSEEK_URL, {
         method: "POST",
         headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          model: DEEPSEEK_MODEL,
+          thinking: { type: "disabled" },
+          response_format: { type: "json_object" },
+          ...body,
+        }),
       });
       if (resp.ok || (resp.status !== 429 && resp.status < 500)) return resp;
-      lastErr = new Error(`OpenRouter ${resp.status}`);
+      lastErr = new Error(`DeepSeek ${resp.status}`);
     } catch (e) {
       lastErr = e;
     }
@@ -78,17 +85,6 @@ async function openRouter(key, body) {
   }
   throw lastErr;
 }
-
-const OCR_SCHEMA = {
-  name: "ocr_text",
-  strict: true,
-  schema: {
-    type: "object",
-    properties: { text: { type: "string" } },
-    required: ["text"],
-    additionalProperties: false,
-  },
-};
 
 // Any language: the translator detects the source language itself. The output is fed
 // straight into the translator, so it must contain ONLY the text printed in the image —
@@ -108,7 +104,8 @@ const OCR_PROMPT =
   "on its own line, separated by a single line break (\\n); join lines that merely wrap inside the same sentence.\n" +
   "6. Several images are consecutive parts of one text, in order: return a single continuous transcription, " +
   "joining a sentence that continues from one image to the next.\n" +
-  "7. If the image contains no readable text, return an empty string — never describe it instead.";
+  "7. If the image contains no readable text, return an empty string — never describe it instead.\n" +
+  'Reply with JSON only, exactly in this shape: {"text":""}';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -136,16 +133,14 @@ Deno.serve(async (req) => {
   }
   if (total > MAX_TOTAL_IMAGE_CHARS) return json({ error: "Images too large" }, 413);
 
-  const key = Deno.env.get("OPENROUTER_API_KEY")?.trim();
+  const key = Deno.env.get("DEEPSEEK_API_KEY")?.trim();
   if (!key) return json({ error: "Server not configured" }, 500);
 
   let resp;
   try {
-    resp = await openRouter(key, {
-      model: VISION_MODEL,
+    resp = await deepseek(key, {
       temperature: 0,
       max_tokens: MAX_TOKENS,
-      response_format: { type: "json_schema", json_schema: OCR_SCHEMA },
       messages: [
         { role: "system", content: OCR_PROMPT },
         {

@@ -1,0 +1,2253 @@
+{
+ "version": 1,
+ "paragraphs": [
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "刘",
+       "py": "liú",
+       "en": "Liu",
+       "es": "Liu"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "："
+      }
+     ],
+     "en": "Teacher Liu:",
+     "es": "Profesor Liu:"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "好",
+       "py": "hǎo",
+       "en": "good",
+       "es": "bueno"
+      },
+      {
+       "w": "！"
+      }
+     ],
+     "en": "Hello!",
+     "es": "¡Hola!"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "信",
+       "py": "xìn",
+       "en": "letter",
+       "es": "carta"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "收到",
+       "py": "shōu dào",
+       "en": "received",
+       "es": "recibí"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "(completed action)",
+       "es": "(acción completada)"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "但是",
+       "py": "dàn shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "忙",
+       "py": "máng",
+       "en": "busy",
+       "es": "ocupado"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "my",
+       "es": "mi"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "好",
+       "py": "hǎo",
+       "en": "good",
+       "es": "bueno"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "过",
+       "py": "guò",
+       "en": "passed",
+       "es": "pasado"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "(completed action)",
+       "es": "(acción completada)"
+      },
+      {
+       "w": "这么",
+       "py": "zhè me",
+       "en": "so",
+       "es": "tan"
+      },
+      {
+       "w": "久",
+       "py": "jiǔ",
+       "en": "long",
+       "es": "mucho tiempo"
+      },
+      {
+       "w": "才",
+       "py": "cái",
+       "en": "only then",
+       "es": "solo entonces"
+      },
+      {
+       "w": "给",
+       "py": "gěi",
+       "en": "to",
+       "es": "a"
+      },
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "写",
+       "py": "xiě",
+       "en": "write",
+       "es": "escribir"
+      },
+      {
+       "w": "信",
+       "py": "xìn",
+       "en": "letter",
+       "es": "carta"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "请",
+       "py": "qǐng",
+       "en": "please",
+       "es": "por favor"
+      },
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "原谅",
+       "py": "yuán liàng",
+       "en": "forgive",
+       "es": "perdone"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "I received your letter, but because I was busy and also because my Chinese is not good, it took me so long to write to you; please forgive me.",
+     "es": "Recibí su carta, pero como estuve ocupado y también porque mi chino no es bueno, pasó tanto tiempo antes de escribirle; por favor, perdóneme."
+    },
+    {
+     "tokens": [
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "一切",
+       "py": "yī qiè",
+       "en": "everything",
+       "es": "todo"
+      },
+      {
+       "w": "都",
+       "py": "dōu",
+       "en": "all",
+       "es": "todo"
+      },
+      {
+       "w": "好",
+       "py": "hǎo",
+       "en": "well",
+       "es": "bien"
+      },
+      {
+       "w": "吧",
+       "py": "ba",
+       "en": "(softening particle)",
+       "es": "(partícula)"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "I hope everything is well with you?",
+     "es": "¿Espero que todo esté bien con usted?"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "转眼",
+       "py": "zhuǎn yǎn",
+       "en": "in a blink",
+       "es": "en un abrir y cerrar de ojos"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "到",
+       "py": "dào",
+       "en": "arrive",
+       "es": "llegar"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "已经",
+       "py": "yǐ jīng",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "半年",
+       "py": "bàn nián",
+       "en": "half a year",
+       "es": "medio año"
+      },
+      {
+       "w": "多",
+       "py": "duō",
+       "en": "more",
+       "es": "más"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "In a blink, it has already been more than half a year since I arrived in China.",
+     "es": "En un abrir y cerrar de ojos, ya ha pasado más de medio año desde que llegué a China."
+    },
+    {
+     "tokens": [
+      {
+       "w": "去年",
+       "py": "qù nián",
+       "en": "last year",
+       "es": "el año pasado"
+      },
+      {
+       "w": "9"
+      },
+      {
+       "w": "月",
+       "py": "yuè",
+       "en": "month",
+       "es": "mes"
+      },
+      {
+       "w": "刚",
+       "py": "gāng",
+       "en": "just",
+       "es": "acabar de"
+      },
+      {
+       "w": "来",
+       "py": "lái",
+       "en": "come",
+       "es": "venir"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "时",
+       "py": "shí",
+       "en": "when",
+       "es": "cuando"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "listen",
+       "es": "escuchar"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "懂",
+       "py": "dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "read",
+       "es": "leer"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "懂",
+       "py": "dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "没有",
+       "py": "méi yǒu",
+       "en": "not have",
+       "es": "no tener"
+      },
+      {
+       "w": "朋友",
+       "py": "péng you",
+       "en": "friend",
+       "es": "amigo"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "非常",
+       "py": "fēi cháng",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "难过",
+       "py": "nán guò",
+       "en": "sad",
+       "es": "triste"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "When I first came to China last September, I couldn't understand what I heard or read, and I had no friends, so I was very sad.",
+     "es": "Cuando recién llegué a China el pasado septiembre, no entendía lo que oía ni lo que leía, y no tenía amigos, así que estaba muy triste."
+    },
+    {
+     "tokens": [
+      {
+       "w": "现在",
+       "py": "xiàn zài",
+       "en": "now",
+       "es": "ahora"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "my",
+       "es": "mi"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "水平",
+       "py": "shuǐ píng",
+       "en": "level",
+       "es": "nivel"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "have",
+       "es": "tener"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "一定",
+       "py": "yī dìng",
+       "en": "certain",
+       "es": "cierto"
+      },
+      {
+       "w": "程度",
+       "py": "chéng dù",
+       "en": "degree",
+       "es": "grado"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "提高",
+       "py": "tí gāo",
+       "en": "improvement",
+       "es": "mejora"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "交",
+       "py": "jiāo",
+       "en": "make",
+       "es": "hacer"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "不少",
+       "py": "bù shǎo",
+       "en": "many",
+       "es": "muchos"
+      },
+      {
+       "w": "朋友",
+       "py": "péng you",
+       "en": "friend",
+       "es": "amigo"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "不但",
+       "py": "bù dàn",
+       "en": "not only",
+       "es": "no solo"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "have",
+       "es": "tener"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "而且",
+       "py": "ér qiě",
+       "en": "but also",
+       "es": "sino que también"
+      },
+      {
+       "w": "还有",
+       "py": "hái yǒu",
+       "en": "also have",
+       "es": "también tener"
+      },
+      {
+       "w": "世界",
+       "py": "shì jiè",
+       "en": "world",
+       "es": "mundo"
+      },
+      {
+       "w": "各地",
+       "py": "gè dì",
+       "en": "everywhere",
+       "es": "todas partes"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "we",
+       "es": "nosotros"
+      },
+      {
+       "w": "一起",
+       "py": "yī qǐ",
+       "en": "together",
+       "es": "juntos"
+      },
+      {
+       "w": "学习",
+       "py": "xué xí",
+       "en": "study",
+       "es": "estudiar"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "互相",
+       "py": "hù xiāng",
+       "en": "mutually",
+       "es": "mutuamente"
+      },
+      {
+       "w": "帮助",
+       "py": "bāng zhù",
+       "en": "help",
+       "es": "ayudar"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "每",
+       "py": "měi",
+       "en": "every",
+       "es": "cada"
+      },
+      {
+       "w": "天",
+       "py": "tiān",
+       "en": "day",
+       "es": "día"
+      },
+      {
+       "w": "都",
+       "py": "dōu",
+       "en": "all",
+       "es": "todo"
+      },
+      {
+       "w": "过",
+       "py": "guò",
+       "en": "spend",
+       "es": "pasar"
+      },
+      {
+       "w": "得",
+       "py": "de",
+       "en": "(complement marker)",
+       "es": "(marcador de complemento)"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "开心",
+       "py": "kāi xīn",
+       "en": "happy",
+       "es": "feliz"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Now my Chinese level has improved to a certain degree, and I have also made quite a few friends, not only Chinese friends but also friends from all over the world; we study together and help each other, and every day passes very happily.",
+     "es": "Ahora mi nivel de chino ha mejorado hasta cierto grado, y también he hecho bastantes amigos, no solo chinos sino también de todas partes del mundo; estudiamos juntos y nos ayudamos mutuamente, y cada día pasa muy felizmente."
+    },
+    {
+     "tokens": [
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "学习",
+       "py": "xué xí",
+       "en": "learning",
+       "es": "aprendizaje"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "越来越",
+       "py": "yuè lái yuè",
+       "en": "more and more",
+       "es": "cada vez más"
+      },
+      {
+       "w": "有意思",
+       "py": "yǒu yì si",
+       "en": "interesting",
+       "es": "interesante"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Learning Chinese is also becoming more and more interesting.",
+     "es": "Aprender chino también es cada vez más interesante."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "开始",
+       "py": "kāi shǐ",
+       "en": "begin",
+       "es": "empezar"
+      },
+      {
+       "w": "上课",
+       "py": "shàng kè",
+       "en": "attend class",
+       "es": "asistir a clase"
+      },
+      {
+       "w": "时",
+       "py": "shí",
+       "en": "when",
+       "es": "cuando"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "习惯",
+       "py": "xí guàn",
+       "en": "be used to",
+       "es": "acostumbrarse"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "说",
+       "py": "shuō",
+       "en": "speak",
+       "es": "hablar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "只能",
+       "py": "zhǐ néng",
+       "en": "can only",
+       "es": "solo poder"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "hear",
+       "es": "oír"
+      },
+      {
+       "w": "懂",
+       "py": "dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "百",
+       "py": "bǎi",
+       "en": "hundred",
+       "es": "cien"
+      },
+      {
+       "w": "分之",
+       "py": "fēn zhī",
+       "en": "percent",
+       "es": "por ciento"
+      },
+      {
+       "w": "四",
+       "py": "sì",
+       "en": "four",
+       "es": "cuatro"
+      },
+      {
+       "w": "五",
+       "py": "wǔ",
+       "en": "five",
+       "es": "cinco"
+      },
+      {
+       "w": "十",
+       "py": "shí",
+       "en": "ten",
+       "es": "diez"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "没",
+       "py": "méi",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "学",
+       "py": "xué",
+       "en": "study",
+       "es": "estudiar"
+      },
+      {
+       "w": "过",
+       "py": "guò",
+       "en": "ever",
+       "es": "alguna vez"
+      },
+      {
+       "w": "简化",
+       "py": "jiǎn huà",
+       "en": "simplify",
+       "es": "simplificar"
+      },
+      {
+       "w": "字",
+       "py": "zì",
+       "en": "character",
+       "es": "carácter"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there are",
+       "es": "hay"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "多",
+       "py": "duō",
+       "en": "many",
+       "es": "muchos"
+      },
+      {
+       "w": "字",
+       "py": "zì",
+       "en": "character",
+       "es": "carácter"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "认识",
+       "py": "rèn shi",
+       "en": "recognize",
+       "es": "reconocer"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "When I started attending class, I was not used to the teacher speaking Chinese, and I could only understand forty-five percent, because I had never studied simplified characters, and there were many characters I did not recognize.",
+     "es": "Cuando empecé a asistir a clase, no estaba acostumbrado a que el profesor hablara chino, y solo podía entender el cuarenta y cinco por ciento, porque nunca había estudiado caracteres simplificados, y había muchos caracteres que no reconocía."
+    },
+    {
+     "tokens": [
+      {
+       "w": "但是",
+       "py": "dàn shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "每",
+       "py": "měi",
+       "en": "every",
+       "es": "cada"
+      },
+      {
+       "w": "天",
+       "py": "tiān",
+       "en": "day",
+       "es": "día"
+      },
+      {
+       "w": "努力",
+       "py": "nǔ lì",
+       "en": "work hard",
+       "es": "esforzarse"
+      },
+      {
+       "w": "学习",
+       "py": "xué xí",
+       "en": "study",
+       "es": "estudiar"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "懂",
+       "py": "dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "就",
+       "py": "jiù",
+       "en": "then",
+       "es": "entonces"
+      },
+      {
+       "w": "问",
+       "py": "wèn",
+       "en": "ask",
+       "es": "preguntar"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "和",
+       "py": "hé",
+       "en": "and",
+       "es": "y"
+      },
+      {
+       "w": "同学",
+       "py": "tóng xué",
+       "en": "classmate",
+       "es": "compañero"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "所以",
+       "py": "suǒ yǐ",
+       "en": "so",
+       "es": "así que"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "进步",
+       "py": "jìn bù",
+       "en": "progress",
+       "es": "progreso"
+      },
+      {
+       "w": "很",
+       "py": "hěn",
+       "en": "very",
+       "es": "muy"
+      },
+      {
+       "w": "快",
+       "py": "kuài",
+       "en": "fast",
+       "es": "rápido"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "But I studied hard every day, and when I did not understand, I asked the teacher and classmates, so my progress was very fast.",
+     "es": "Pero estudiaba mucho cada día, y cuando no entendía, preguntaba al profesor y a los compañeros, así que mi progreso era muy rápido."
+    },
+    {
+     "tokens": [
+      {
+       "w": "现在",
+       "py": "xiàn zài",
+       "en": "now",
+       "es": "ahora"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "已经",
+       "py": "yǐ jīng",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "能",
+       "py": "néng",
+       "en": "can",
+       "es": "poder"
+      },
+      {
+       "w": "用",
+       "py": "yòng",
+       "en": "use",
+       "es": "usar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "进行",
+       "py": "jìn xíng",
+       "en": "carry out",
+       "es": "realizar"
+      },
+      {
+       "w": "一般",
+       "py": "yī bān",
+       "en": "general",
+       "es": "general"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "会",
+       "py": "huì",
+       "en": "conversation",
+       "es": "conversación"
+      },
+      {
+       "w": "话",
+       "py": "huà",
+       "en": "speech",
+       "es": "habla"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "上课",
+       "py": "shàng kè",
+       "en": "attend class",
+       "es": "asistir a clase"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "能",
+       "py": "néng",
+       "en": "can",
+       "es": "poder"
+      },
+      {
+       "w": "听",
+       "py": "tīng",
+       "en": "hear",
+       "es": "oír"
+      },
+      {
+       "w": "懂",
+       "py": "dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "四",
+       "py": "sì",
+       "en": "four",
+       "es": "cuatro"
+      },
+      {
+       "w": "分之",
+       "py": "fēn zhī",
+       "en": "fraction",
+       "es": "fracción"
+      },
+      {
+       "w": "三",
+       "py": "sān",
+       "en": "three",
+       "es": "tres"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "还",
+       "py": "hái",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "能",
+       "py": "néng",
+       "en": "can",
+       "es": "poder"
+      },
+      {
+       "w": "用",
+       "py": "yòng",
+       "en": "use",
+       "es": "usar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "写",
+       "py": "xiě",
+       "en": "write",
+       "es": "escribir"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "uno"
+      },
+      {
+       "w": "篇",
+       "py": "piān",
+       "en": "piece",
+       "es": "pieza"
+      },
+      {
+       "w": "不错",
+       "py": "bù cuò",
+       "en": "not bad",
+       "es": "no está mal"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "作文",
+       "py": "zuò wén",
+       "en": "essay",
+       "es": "redacción"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Now I can already use Chinese to hold general conversations, and in class I can also understand three quarters, and I can even write a decent essay in Chinese.",
+     "es": "Ahora ya puedo usar el chino para mantener conversaciones generales, y en clase también puedo entender tres cuartos, e incluso puedo escribir una redacción decente en chino."
+    },
+    {
+     "tokens": [
+      {
+       "w": "最",
+       "py": "zuì",
+       "en": "most",
+       "es": "más"
+      },
+      {
+       "w": "重要",
+       "py": "zhòng yào",
+       "en": "important",
+       "es": "importante"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "is",
+       "es": "es"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "越来越",
+       "py": "yuè lái yuè",
+       "en": "more and more",
+       "es": "cada vez más"
+      },
+      {
+       "w": "喜欢",
+       "py": "xǐ huan",
+       "en": "like",
+       "es": "gustar"
+      },
+      {
+       "w": "汉语",
+       "py": "hàn yǔ",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "想",
+       "py": "xiǎng",
+       "en": "want",
+       "es": "querer"
+      },
+      {
+       "w": "将来",
+       "py": "jiāng lái",
+       "en": "future",
+       "es": "futuro"
+      },
+      {
+       "w": "找",
+       "py": "zhǎo",
+       "en": "find",
+       "es": "encontrar"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "uno"
+      },
+      {
+       "w": "个",
+       "py": "gè",
+       "en": "measure word",
+       "es": "clasificador"
+      },
+      {
+       "w": "和",
+       "py": "hé",
+       "en": "with",
+       "es": "con"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "有关",
+       "py": "yǒu guān",
+       "en": "related",
+       "es": "relacionado"
+      },
+      {
+       "w": "系",
+       "py": "xì",
+       "en": "connection",
+       "es": "conexión"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "工作",
+       "py": "gōng zuò",
+       "en": "job",
+       "es": "trabajo"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "The most important thing is that I like Chinese more and more, and I want to find a job related to China in the future.",
+     "es": "Lo más importante es que me gusta el chino cada vez más, y quiero encontrar un trabajo relacionado con China en el futuro."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "现在",
+       "py": "xiàn zài",
+       "en": "now",
+       "es": "ahora"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "生活",
+       "py": "shēng huó",
+       "en": "life",
+       "es": "vida"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "基本",
+       "py": "jī běn",
+       "en": "basically",
+       "es": "básicamente"
+      },
+      {
+       "w": "没",
+       "py": "méi",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "问题",
+       "py": "wèn tí",
+       "en": "problem",
+       "es": "problema"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "My life now is also basically problem-free.",
+     "es": "Mi vida ahora también está básicamente sin problemas."
+    },
+    {
+     "tokens": [
+      {
+       "w": "刚",
+       "py": "gāng",
+       "en": "just",
+       "es": "recién"
+      },
+      {
+       "w": "来",
+       "py": "lái",
+       "en": "come",
+       "es": "venir"
+      },
+      {
+       "w": "时",
+       "py": "shí",
+       "en": "when",
+       "es": "cuando"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "习惯",
+       "py": "xí guàn",
+       "en": "be used to",
+       "es": "acostumbrarse"
+      },
+      {
+       "w": "吃",
+       "py": "chī",
+       "en": "eat",
+       "es": "comer"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "菜",
+       "py": "cài",
+       "en": "dish",
+       "es": "plato"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "觉得",
+       "py": "jué de",
+       "en": "feel",
+       "es": "sentir"
+      },
+      {
+       "w": "油",
+       "py": "yóu",
+       "en": "oil",
+       "es": "aceite"
+      },
+      {
+       "w": "太",
+       "py": "tài",
+       "en": "too",
+       "es": "demasiado"
+      },
+      {
+       "w": "多",
+       "py": "duō",
+       "en": "much",
+       "es": "mucho"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "read",
+       "es": "leer"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "懂",
+       "py": "dǒng",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "菜单",
+       "py": "cài dān",
+       "en": "menu",
+       "es": "menú"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "只好",
+       "py": "zhǐ hǎo",
+       "en": "have to",
+       "es": "tener que"
+      },
+      {
+       "w": "常常",
+       "py": "cháng cháng",
+       "en": "often",
+       "es": "a menudo"
+      },
+      {
+       "w": "去",
+       "py": "qù",
+       "en": "go",
+       "es": "ir"
+      },
+      {
+       "w": "吃",
+       "py": "chī",
+       "en": "eat",
+       "es": "comer"
+      },
+      {
+       "w": "麦当劳",
+       "py": "mài dāng láo",
+       "en": "McDonald's",
+       "es": "McDonald's"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "When I first came, I wasn't used to eating Chinese food; I felt there was too much oil, and I couldn't read the menu either, so I often had to go eat at McDonald's.",
+     "es": "Cuando recién llegué, no estaba acostumbrado a comer comida china; me parecía que había demasiado aceite, y tampoco entendía el menú, así que a menudo tenía que ir a comer a McDonald's."
+    },
+    {
+     "tokens": [
+      {
+       "w": "现在",
+       "py": "xiàn zài",
+       "en": "now",
+       "es": "ahora"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "不但",
+       "py": "bù dàn",
+       "en": "not only",
+       "es": "no solo"
+      },
+      {
+       "w": "习惯",
+       "py": "xí guàn",
+       "en": "be used to",
+       "es": "acostumbrarse"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "吃",
+       "py": "chī",
+       "en": "eat",
+       "es": "comer"
+      },
+      {
+       "w": "中餐",
+       "py": "zhōng cān",
+       "en": "Chinese food",
+       "es": "comida china"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "还",
+       "py": "hái",
+       "en": "also",
+       "es": "además"
+      },
+      {
+       "w": "会",
+       "py": "huì",
+       "en": "can",
+       "es": "saber"
+      },
+      {
+       "w": "做",
+       "py": "zuò",
+       "en": "make",
+       "es": "hacer"
+      },
+      {
+       "w": "几",
+       "py": "jǐ",
+       "en": "several",
+       "es": "varios"
+      },
+      {
+       "w": "个",
+       "py": "gè",
+       "en": "classifier",
+       "es": "clasificador"
+      },
+      {
+       "w": "地道",
+       "py": "dì dao",
+       "en": "authentic",
+       "es": "auténtico"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "Chinese",
+       "es": "chino"
+      },
+      {
+       "w": "菜",
+       "py": "cài",
+       "en": "dish",
+       "es": "plato"
+      },
+      {
+       "w": "呢",
+       "py": "ne",
+       "en": "particle",
+       "es": "partícula"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Now I'm not only used to eating Chinese food, but I can also make several authentic Chinese dishes.",
+     "es": "Ahora no solo estoy acostumbrado a comer comida china, sino que también sé hacer varios platos chinos auténticos."
+    },
+    {
+     "tokens": [
+      {
+       "w": "等",
+       "py": "děng",
+       "en": "wait until",
+       "es": "esperar a"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "回去",
+       "py": "huí qù",
+       "en": "go back",
+       "es": "volver"
+      },
+      {
+       "w": "以后",
+       "py": "yǐ hòu",
+       "en": "after",
+       "es": "después"
+      },
+      {
+       "w": "一定",
+       "py": "yí dìng",
+       "en": "definitely",
+       "es": "seguro"
+      },
+      {
+       "w": "做",
+       "py": "zuò",
+       "en": "make",
+       "es": "hacer"
+      },
+      {
+       "w": "给",
+       "py": "gěi",
+       "en": "for",
+       "es": "para"
+      },
+      {
+       "w": "你们",
+       "py": "nǐ men",
+       "en": "you",
+       "es": "ustedes"
+      },
+      {
+       "w": "吃",
+       "py": "chī",
+       "en": "eat",
+       "es": "comer"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "After I go back, I'll definitely make them for you to eat.",
+     "es": "Después de que vuelva, seguro que se los hago para que coman."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "以前",
+       "py": "yǐ qián",
+       "en": "before",
+       "es": "antes"
+      },
+      {
+       "w": "打算",
+       "py": "dǎ suàn",
+       "en": "plan",
+       "es": "planear"
+      },
+      {
+       "w": "今年",
+       "py": "jīn nián",
+       "en": "this year",
+       "es": "este año"
+      },
+      {
+       "w": "8"
+      },
+      {
+       "w": "月",
+       "py": "yuè",
+       "en": "month",
+       "es": "mes"
+      },
+      {
+       "w": "回国",
+       "py": "huí guó",
+       "en": "return home",
+       "es": "volver al país"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "但是",
+       "py": "dàn shì",
+       "en": "but",
+       "es": "pero"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "现在",
+       "py": "xiàn zài",
+       "en": "now",
+       "es": "ahora"
+      },
+      {
+       "w": "决定",
+       "py": "jué dìng",
+       "en": "decide",
+       "es": "decidir"
+      },
+      {
+       "w": "延长",
+       "py": "yán cháng",
+       "en": "extend",
+       "es": "extender"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "un"
+      },
+      {
+       "w": "年",
+       "py": "nián",
+       "en": "year",
+       "es": "año"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "到",
+       "py": "dào",
+       "en": "until",
+       "es": "hasta"
+      },
+      {
+       "w": "明年",
+       "py": "míng nián",
+       "en": "next year",
+       "es": "el próximo año"
+      },
+      {
+       "w": "8"
+      },
+      {
+       "w": "月",
+       "py": "yuè",
+       "en": "month",
+       "es": "mes"
+      },
+      {
+       "w": "再",
+       "py": "zài",
+       "en": "then",
+       "es": "luego"
+      },
+      {
+       "w": "回国",
+       "py": "huí guó",
+       "en": "return home",
+       "es": "volver al país"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "I had planned to return home this August, but now I have decided to extend by one year and return home next August.",
+     "es": "Antes pensaba volver a mi país este agosto, pero ahora he decidido prolongar un año y volver el agosto del próximo año."
+    },
+    {
+     "tokens": [
+      {
+       "w": "在",
+       "py": "zài",
+       "en": "in",
+       "es": "en"
+      },
+      {
+       "w": "这",
+       "py": "zhè",
+       "en": "this",
+       "es": "este"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "un"
+      },
+      {
+       "w": "年",
+       "py": "nián",
+       "en": "year",
+       "es": "año"
+      },
+      {
+       "w": "里",
+       "py": "lǐ",
+       "en": "inside",
+       "es": "dentro"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "想",
+       "py": "xiǎng",
+       "en": "want",
+       "es": "querer"
+      },
+      {
+       "w": "多",
+       "py": "duō",
+       "en": "more",
+       "es": "más"
+      },
+      {
+       "w": "了解",
+       "py": "liǎo jiě",
+       "en": "understand",
+       "es": "entender"
+      },
+      {
+       "w": "一点儿",
+       "py": "yī diǎnr",
+       "en": "a little",
+       "es": "un poco"
+      },
+      {
+       "w": "中国",
+       "py": "zhōng guó",
+       "en": "China",
+       "es": "China"
+      },
+      {
+       "w": "文化",
+       "py": "wén huà",
+       "en": "culture",
+       "es": "cultura"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "多",
+       "py": "duō",
+       "en": "more",
+       "es": "más"
+      },
+      {
+       "w": "交",
+       "py": "jiāo",
+       "en": "make",
+       "es": "hacer"
+      },
+      {
+       "w": "一些",
+       "py": "yī xiē",
+       "en": "some",
+       "es": "algunos"
+      },
+      {
+       "w": "朋友",
+       "py": "péng you",
+       "en": "friends",
+       "es": "amigos"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "During this year, I want to learn more about Chinese culture and make more friends.",
+     "es": "Durante este año, quiero conocer un poco más la cultura china y hacer más amigos."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "工作",
+       "py": "gōng zuò",
+       "en": "work",
+       "es": "trabajo"
+      },
+      {
+       "w": "顺利",
+       "py": "shùn lì",
+       "en": "smooth",
+       "es": "fluido"
+      },
+      {
+       "w": "吗",
+       "py": "ma",
+       "en": "?",
+       "es": "?"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "Teacher, is your work going smoothly?",
+     "es": "Profesor, ¿le va bien el trabajo?"
+    },
+    {
+     "tokens": [
+      {
+       "w": "祝",
+       "py": "zhù",
+       "en": "wish",
+       "es": "desear"
+      },
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "身体",
+       "py": "shēn tǐ",
+       "en": "health",
+       "es": "salud"
+      },
+      {
+       "w": "健康",
+       "py": "jiàn kāng",
+       "en": "healthy",
+       "es": "saludable"
+      },
+      {
+       "w": "！"
+      }
+     ],
+     "en": "I wish you good health!",
+     "es": "¡Le deseo buena salud!"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "您",
+       "py": "nín",
+       "en": "you",
+       "es": "usted"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "your",
+       "es": "su"
+      },
+      {
+       "w": "学生",
+       "py": "xué shēng",
+       "en": "student",
+       "es": "estudiante"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "玛丽",
+       "py": "mǎ lì",
+       "en": "Mary",
+       "es": "Mary"
+      }
+     ],
+     "en": "Your student: Mary",
+     "es": "Su estudiante: Mary"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "4"
+      },
+      {
+       "w": "月",
+       "py": "yuè",
+       "en": "month",
+       "es": "mes"
+      },
+      {
+       "w": "10"
+      },
+      {
+       "w": "日",
+       "py": "rì",
+       "en": "day",
+       "es": "día"
+      }
+     ],
+     "en": "April 10.",
+     "es": "10 de abril."
+    }
+   ]
+  }
+ ]
+}

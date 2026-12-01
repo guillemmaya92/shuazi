@@ -3,7 +3,7 @@ import { state } from './state.js';
 import { saveState, saveSettings, clearProgressInSupabase } from './progress.js';
 import { startCheckout, deleteAccount, checkAccount } from './auth.js';
 import { buildDeck, buildWordDeck, render, classifyKnown, classifyLeft, classifyReview, stats, init, isAvailable, normalizePinyin, fetchWordsForChar, fetchPhrasesForWord, updateDeckProgress } from './cards.js';
-import { initTranslator, speak } from './translator.js';
+import { initTranslator, speak, syncTranslatorWordStatus } from './translator.js';
 import { setupPullRefresh } from './pull-refresh.js';
 import { refreshGroupsScrollbar } from './groups-scrollbar.js';
 import { applyLanguage, applyStaticTranslations, t } from './i18n.js';
@@ -1185,6 +1185,7 @@ function setItemStatus(item, key, status) {
   }
   stats();   // refresh header + profile counters; persists state
   syncTextWordStatus(key);   // repaint the word in an open text (green / blue)
+  syncTranslatorWordStatus(key);   // ...and in the translations on screen
   const scrollEl = document.getElementById('groups-scroll');
   const y = scrollEl ? scrollEl.scrollTop : 0;
   renderGroups();   // refresh grid tiles, group counts and progress bars

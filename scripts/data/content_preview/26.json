@@ -1,0 +1,481 @@
+{
+ "version": 1,
+ "paragraphs": [
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "你好",
+       "py": "nǐ hǎo",
+       "en": "hello",
+       "es": "hola"
+      },
+      {
+       "w": "！"
+      }
+     ],
+     "en": "David: Hello!",
+     "es": "David: ¡Hola!"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "李军",
+       "py": "lǐ jūn",
+       "en": "Li Jun",
+       "es": "Li Jun"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "你好",
+       "py": "nǐ hǎo",
+       "en": "hello",
+       "es": "hola"
+      },
+      {
+       "w": "！"
+      }
+     ],
+     "en": "Li Jun: Hello!",
+     "es": "Li Jun: ¡Hola!"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "are",
+       "es": "eres"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "吗",
+       "py": "ma",
+       "en": "question particle",
+       "es": "partícula interrogativa"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "David: Are you a teacher?",
+     "es": "David: ¿Eres profesor?"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "李军",
+       "py": "lǐ jūn",
+       "en": "Li Jun",
+       "es": "Li Jun"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "不是",
+       "py": "bú shì",
+       "en": "no",
+       "es": "no"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "不是",
+       "py": "bú shì",
+       "en": "am not",
+       "es": "no soy"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "am",
+       "es": "soy"
+      },
+      {
+       "w": "学生",
+       "py": "xué shēng",
+       "en": "student",
+       "es": "estudiante"
+      },
+      {
+       "w": "。"
+      },
+      {
+       "w": "她",
+       "py": "tā",
+       "en": "she",
+       "es": "ella"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "is",
+       "es": "es"
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Li Jun: No, I am not a teacher, I am a student. She is a teacher.",
+     "es": "Li Jun: No, no soy profesor, soy estudiante. Ella es profesora."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "谢谢",
+       "py": "xiè xie",
+       "en": "thanks",
+       "es": "gracias"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "David: Thanks.",
+     "es": "David: Gracias."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "李军",
+       "py": "lǐ jūn",
+       "en": "Li Jun",
+       "es": "Li Jun"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "不客气",
+       "py": "bú kè qi",
+       "en": "you're welcome",
+       "es": "de nada"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Li Jun: You're welcome.",
+     "es": "Li Jun: De nada."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "老师",
+       "py": "lǎo shī",
+       "en": "teacher",
+       "es": "profesor"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "您好",
+       "py": "nín hǎo",
+       "en": "hello",
+       "es": "hola"
+      },
+      {
+       "w": "！"
+      }
+     ],
+     "en": "David: Teacher, hello!",
+     "es": "David: ¡Profesor, hola!"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "王老师",
+       "py": "wáng lǎo shī",
+       "en": "Teacher Wang",
+       "es": "Profesora Wang"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "你好",
+       "py": "nǐ hǎo",
+       "en": "hello",
+       "es": "hola"
+      },
+      {
+       "w": "！"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "are",
+       "es": "eres"
+      },
+      {
+       "w": "留学生",
+       "py": "liú xué shēng",
+       "en": "international student",
+       "es": "estudiante extranjero"
+      },
+      {
+       "w": "吗",
+       "py": "ma",
+       "en": "question particle",
+       "es": "partícula interrogativa"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "Teacher Wang: Hello! Are you an international student?",
+     "es": "Profesora Wang: ¡Hola! ¿Eres estudiante extranjero?"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "yes",
+       "es": "sí"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "am",
+       "es": "soy"
+      },
+      {
+       "w": "留学生",
+       "py": "liú xué shēng",
+       "en": "international student",
+       "es": "estudiante extranjero"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "David: Yes, I am an international student.",
+     "es": "David: Sí, soy estudiante extranjero."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "王老师",
+       "py": "wáng lǎo shī",
+       "en": "Teacher Wang",
+       "es": "Profesora Wang"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "叫",
+       "py": "jiào",
+       "en": "are called",
+       "es": "te llamas"
+      },
+      {
+       "w": "什么",
+       "py": "shén me",
+       "en": "what",
+       "es": "qué"
+      },
+      {
+       "w": "名字",
+       "py": "míng zi",
+       "en": "name",
+       "es": "nombre"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "Teacher Wang: What is your name?",
+     "es": "Profesora Wang: ¿Cómo te llamas?"
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "叫",
+       "py": "jiào",
+       "en": "am called",
+       "es": "me llamo"
+      },
+      {
+       "w": "大卫",
+       "py": "dà wèi",
+       "en": "David",
+       "es": "David"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "David: My name is David.",
+     "es": "David: Me llamo David."
+    }
+   ]
+  }
+ ]
+}

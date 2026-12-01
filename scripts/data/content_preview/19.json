@@ -1,0 +1,1791 @@
+{
+ "version": 1,
+ "paragraphs": [
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "母亲",
+       "py": "mǔ qīn",
+       "en": "mother",
+       "es": "madre"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "厨房",
+       "py": "chú fáng",
+       "en": "kitchen",
+       "es": "cocina"
+      },
+      {
+       "w": "不再",
+       "py": "bù zài",
+       "en": "no longer",
+       "es": "ya no"
+      },
+      {
+       "w": "像",
+       "py": "xiàng",
+       "en": "like",
+       "es": "como"
+      },
+      {
+       "w": "以前",
+       "py": "yǐ qián",
+       "en": "before",
+       "es": "antes"
+      },
+      {
+       "w": "那么",
+       "py": "nà me",
+       "en": "so",
+       "es": "tan"
+      },
+      {
+       "w": "干净",
+       "py": "gān jìng",
+       "en": "clean",
+       "es": "limpia"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "anymore",
+       "es": "ya"
+      },
+      {
+       "w": "；"
+      }
+     ],
+     "en": "If one day you discover that your mother's kitchen is no longer as clean as before;",
+     "es": "Si un día descubres que la cocina de tu madre ya no está tan limpia como antes;"
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "母亲",
+       "py": "mǔ qīn",
+       "en": "mother",
+       "es": "madre"
+      },
+      {
+       "w": "做",
+       "py": "zuò",
+       "en": "cook",
+       "es": "cocinar"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "that",
+       "es": "que"
+      },
+      {
+       "w": "菜",
+       "py": "cài",
+       "en": "dish",
+       "es": "plato"
+      },
+      {
+       "w": "太",
+       "py": "tài",
+       "en": "too",
+       "es": "demasiado"
+      },
+      {
+       "w": "咸",
+       "py": "xián",
+       "en": "salty",
+       "es": "salado"
+      },
+      {
+       "w": "太",
+       "py": "tài",
+       "en": "too",
+       "es": "demasiado"
+      },
+      {
+       "w": "难吃",
+       "py": "nán chī",
+       "en": "unpalatable",
+       "es": "incomible"
+      },
+      {
+       "w": "；"
+      }
+     ],
+     "en": "if one day you discover that the dishes your mother cooks are too salty and too unpalatable;",
+     "es": "si un día descubres que los platos que cocina tu madre están demasiado salados y demasiado incomibles;"
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "父亲",
+       "py": "fù qīn",
+       "en": "father",
+       "es": "padre"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "watch",
+       "es": "ver"
+      },
+      {
+       "w": "电视",
+       "py": "diàn shì",
+       "en": "TV",
+       "es": "televisión"
+      },
+      {
+       "w": "看着看着",
+       "py": "kàn zhe kàn zhe",
+       "en": "while watching",
+       "es": "mientras ve"
+      },
+      {
+       "w": "睡着",
+       "py": "shuì zháo",
+       "en": "fall asleep",
+       "es": "dormirse"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "；"
+      }
+     ],
+     "en": "if one day you discover that your father falls asleep while watching TV;",
+     "es": "si un día descubres que tu padre se duerme mientras ve la televisión;"
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "父母",
+       "py": "fù mǔ",
+       "en": "parents",
+       "es": "padres"
+      },
+      {
+       "w": "不再",
+       "py": "bù zài",
+       "en": "no longer",
+       "es": "ya no"
+      },
+      {
+       "w": "爱吃",
+       "py": "ài chī",
+       "en": "like eating",
+       "es": "gustar comer"
+      },
+      {
+       "w": "脆脆",
+       "py": "cuì cuì",
+       "en": "crisp",
+       "es": "crujiente"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "蔬菜",
+       "py": "shū cài",
+       "en": "vegetables",
+       "es": "verduras"
+      },
+      {
+       "w": "水果",
+       "py": "shuǐ guǒ",
+       "en": "fruit",
+       "es": "fruta"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "anymore",
+       "es": "ya"
+      },
+      {
+       "w": "；"
+      }
+     ],
+     "en": "if one day you discover that your parents no longer like eating crisp vegetables and fruit;",
+     "es": "si un día descubres que tus padres ya no disfrutan de las verduras y frutas crujientes;"
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "父母",
+       "py": "fù mǔ",
+       "en": "parents",
+       "es": "padres"
+      },
+      {
+       "w": "喜欢",
+       "py": "xǐ huān",
+       "en": "like",
+       "es": "gustar"
+      },
+      {
+       "w": "喝",
+       "py": "hē",
+       "en": "drink",
+       "es": "beber"
+      },
+      {
+       "w": "稀饭",
+       "py": "xī fàn",
+       "en": "porridge",
+       "es": "gachas"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "now",
+       "es": "ya"
+      },
+      {
+       "w": "；"
+      }
+     ],
+     "en": "if one day you discover that your parents like drinking porridge;",
+     "es": "si un día descubres que a tus padres les gusta beber gachas;"
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "反应",
+       "py": "fǎn yìng",
+       "en": "reaction",
+       "es": "reacción"
+      },
+      {
+       "w": "慢",
+       "py": "màn",
+       "en": "slow",
+       "es": "lenta"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "now",
+       "es": "ya"
+      },
+      {
+       "w": "；"
+      }
+     ],
+     "en": "if one day you discover that their reactions have become slow;",
+     "es": "si un día descubres que sus reacciones se han vuelto lentas;"
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "发现",
+       "py": "fā xiàn",
+       "en": "discover",
+       "es": "descubrir"
+      },
+      {
+       "w": "吃饭",
+       "py": "chī fàn",
+       "en": "eat",
+       "es": "comer"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "时候",
+       "py": "shí hou",
+       "en": "time",
+       "es": "momento"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "老是",
+       "py": "lǎo shì",
+       "en": "always",
+       "es": "siempre"
+      },
+      {
+       "w": "咳嗽",
+       "py": "ké sou",
+       "en": "cough",
+       "es": "toser"
+      },
+      {
+       "w": "……"
+      }
+     ],
+     "en": "if one day you discover that they always cough when eating...",
+     "es": "si un día descubres que siempre tosen al comer..."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "这么",
+       "py": "zhè me",
+       "en": "such",
+       "es": "tan"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "a day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我",
+       "py": "wǒ",
+       "en": "I",
+       "es": "yo"
+      },
+      {
+       "w": "要",
+       "py": "yào",
+       "en": "want",
+       "es": "querer"
+      },
+      {
+       "w": "告诉",
+       "py": "gào su",
+       "en": "tell",
+       "es": "decir"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "："
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "your",
+       "es": "tu"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "'s",
+       "es": "de"
+      },
+      {
+       "w": "父母",
+       "py": "fù mǔ",
+       "en": "parents",
+       "es": "padres"
+      },
+      {
+       "w": "真的",
+       "py": "zhēn de",
+       "en": "really",
+       "es": "realmente"
+      },
+      {
+       "w": "已经",
+       "py": "yǐ jīng",
+       "en": "already",
+       "es": "ya"
+      },
+      {
+       "w": "老",
+       "py": "lǎo",
+       "en": "old",
+       "es": "viejo"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "(change of state)",
+       "es": "(cambio de estado)"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "需要",
+       "py": "xū yào",
+       "en": "need",
+       "es": "necesitar"
+      },
+      {
+       "w": "别人",
+       "py": "bié rén",
+       "en": "others",
+       "es": "otros"
+      },
+      {
+       "w": "照顾",
+       "py": "zhào gù",
+       "en": "care for",
+       "es": "cuidar"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "(change of state)",
+       "es": "(cambio de estado)"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "If there comes such a day, I want to tell you: your parents are really already old and need others to care for them.",
+     "es": "Si llega tal día, quiero decirte: tus padres ya son realmente viejos y necesitan que otros los cuiden."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "每个人",
+       "py": "měi gè rén",
+       "en": "everyone",
+       "es": "todos"
+      },
+      {
+       "w": "都",
+       "py": "dōu",
+       "en": "all",
+       "es": "todos"
+      },
+      {
+       "w": "会",
+       "py": "huì",
+       "en": "will",
+       "es": "va a"
+      },
+      {
+       "w": "老",
+       "py": "lǎo",
+       "en": "grow old",
+       "es": "envejecer"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Everyone will grow old.",
+     "es": "Todos envejecerán."
+    },
+    {
+     "tokens": [
+      {
+       "w": "父母",
+       "py": "fù mǔ",
+       "en": "parents",
+       "es": "padres"
+      },
+      {
+       "w": "比",
+       "py": "bǐ",
+       "en": "than",
+       "es": "que"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "us",
+       "es": "nosotros"
+      },
+      {
+       "w": "先",
+       "py": "xiān",
+       "en": "first",
+       "es": "primero"
+      },
+      {
+       "w": "老",
+       "py": "lǎo",
+       "en": "grow old",
+       "es": "envejecer"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "we",
+       "es": "nosotros"
+      },
+      {
+       "w": "应该",
+       "py": "yīng gāi",
+       "en": "should",
+       "es": "debemos"
+      },
+      {
+       "w": "照顾",
+       "py": "zhào gù",
+       "en": "take care of",
+       "es": "cuidar"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "关心",
+       "py": "guān xīn",
+       "en": "care about",
+       "es": "preocuparnos por"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "带",
+       "py": "dài",
+       "en": "take",
+       "es": "llevar"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "去",
+       "py": "qù",
+       "en": "go",
+       "es": "ir"
+      },
+      {
+       "w": "检查",
+       "py": "jiǎn chá",
+       "en": "check",
+       "es": "revisar"
+      },
+      {
+       "w": "身体",
+       "py": "shēn tǐ",
+       "en": "health",
+       "es": "salud"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "Parents grow old before us; we should take care of them, care about them, and take them for health checkups.",
+     "es": "Los padres envejecen antes que nosotros; debemos cuidarlos, preocuparnos por ellos y llevarlos a revisar su salud."
+    },
+    {
+     "tokens": [
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "可能",
+       "py": "kě néng",
+       "en": "may",
+       "es": "pueden"
+      },
+      {
+       "w": "会",
+       "py": "huì",
+       "en": "will",
+       "es": "van a"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "have",
+       "es": "tener"
+      },
+      {
+       "w": "很多",
+       "py": "hěn duō",
+       "en": "many",
+       "es": "muchas"
+      },
+      {
+       "w": "事",
+       "py": "shì",
+       "en": "things",
+       "es": "cosas"
+      },
+      {
+       "w": "都",
+       "py": "dōu",
+       "en": "all",
+       "es": "todas"
+      },
+      {
+       "w": "做",
+       "py": "zuò",
+       "en": "do",
+       "es": "hacer"
+      },
+      {
+       "w": "不好",
+       "py": "bù hǎo",
+       "en": "badly",
+       "es": "mal"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "They may not do many things well.",
+     "es": "Puede que hagan muchas cosas mal."
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "房间",
+       "py": "fáng jiān",
+       "en": "room",
+       "es": "habitación"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "have",
+       "es": "hay"
+      },
+      {
+       "w": "味儿",
+       "py": "wèir",
+       "en": "smell",
+       "es": "olor"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "可能",
+       "py": "kě néng",
+       "en": "maybe",
+       "es": "quizás"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "自己",
+       "py": "zì jǐ",
+       "en": "themselves",
+       "es": "mismos"
+      },
+      {
+       "w": "也",
+       "py": "yě",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "闻",
+       "py": "wén",
+       "en": "smell",
+       "es": "oler"
+      },
+      {
+       "w": "不到",
+       "py": "bù dào",
+       "en": "cannot perceive",
+       "es": "no percibir"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "请",
+       "py": "qǐng",
+       "en": "please",
+       "es": "por favor"
+      },
+      {
+       "w": "千万",
+       "py": "qiān wàn",
+       "en": "by all means",
+       "es": "de ninguna manera"
+      },
+      {
+       "w": "不要",
+       "py": "bù yào",
+       "en": "do not",
+       "es": "no"
+      },
+      {
+       "w": "嫌",
+       "py": "xián",
+       "en": "dislike",
+       "es": "disgustar"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "脏",
+       "py": "zāng",
+       "en": "dirty",
+       "es": "sucios"
+      },
+      {
+       "w": "或",
+       "py": "huò",
+       "en": "or",
+       "es": "o"
+      },
+      {
+       "w": "嫌",
+       "py": "xián",
+       "en": "dislike",
+       "es": "disgustar"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "臭",
+       "py": "chòu",
+       "en": "smelly",
+       "es": "apestosos"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "If the room smells, maybe they themselves cannot smell it either; please by all means do not dislike them for being dirty or smelly.",
+     "es": "Si la habitación huele, quizás ellos mismos tampoco lo perciban; por favor, de ninguna manera les disguste que estén sucios o apestosos."
+    },
+    {
+     "tokens": [
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "不再",
+       "py": "bù zài",
+       "en": "no longer",
+       "es": "ya no"
+      },
+      {
+       "w": "爱",
+       "py": "ài",
+       "en": "like",
+       "es": "gustar"
+      },
+      {
+       "w": "洗澡",
+       "py": "xǐ zǎo",
+       "en": "bathe",
+       "es": "bañarse"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of"
+      },
+      {
+       "w": "时候",
+       "py": "shí hou",
+       "en": "time",
+       "es": "momento"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "请",
+       "py": "qǐng",
+       "en": "please",
+       "es": "por favor"
+      },
+      {
+       "w": "一定",
+       "py": "yī dìng",
+       "en": "be sure",
+       "es": "asegúrese"
+      },
+      {
+       "w": "抽空儿",
+       "py": "chōu kòngr",
+       "en": "find time",
+       "es": "sacar tiempo"
+      },
+      {
+       "w": "帮",
+       "py": "bāng",
+       "en": "help",
+       "es": "ayudar"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "洗洗",
+       "py": "xǐ xi",
+       "en": "wash",
+       "es": "lavar"
+      },
+      {
+       "w": "身体",
+       "py": "shēn tǐ",
+       "en": "body",
+       "es": "cuerpo"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "自己",
+       "py": "zì jǐ",
+       "en": "themselves",
+       "es": "mismos"
+      },
+      {
+       "w": "可能",
+       "py": "kě néng",
+       "en": "may",
+       "es": "pueden"
+      },
+      {
+       "w": "洗",
+       "py": "xǐ",
+       "en": "wash",
+       "es": "lavar"
+      },
+      {
+       "w": "不",
+       "py": "bù",
+       "en": "not",
+       "es": "no"
+      },
+      {
+       "w": "干净",
+       "py": "gān jìng",
+       "en": "clean",
+       "es": "limpio"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "When they no longer like to bathe, please be sure to find time to help them wash their bodies, because they themselves may not be able to wash clean.",
+     "es": "Cuando ya no les guste bañarse, por favor asegúrese de sacar tiempo para ayudarles a lavar su cuerpo, porque ellos mismos quizás no puedan lavarse bien."
+    },
+    {
+     "tokens": [
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "we",
+       "es": "nosotros"
+      },
+      {
+       "w": "在",
+       "py": "zài",
+       "en": "while",
+       "es": "al"
+      },
+      {
+       "w": "享受",
+       "py": "xiǎng shòu",
+       "en": "enjoy",
+       "es": "disfrutar"
+      },
+      {
+       "w": "食物",
+       "py": "shí wù",
+       "en": "food",
+       "es": "comida"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of"
+      },
+      {
+       "w": "时候",
+       "py": "shí hou",
+       "en": "time",
+       "es": "momento"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "请",
+       "py": "qǐng",
+       "en": "please",
+       "es": "por favor"
+      },
+      {
+       "w": "给",
+       "py": "gěi",
+       "en": "for",
+       "es": "para"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "准备",
+       "py": "zhǔn bèi",
+       "en": "prepare",
+       "es": "preparar"
+      },
+      {
+       "w": "一",
+       "py": "yī",
+       "en": "one",
+       "es": "un"
+      },
+      {
+       "w": "小",
+       "py": "xiǎo",
+       "en": "small",
+       "es": "pequeño"
+      },
+      {
+       "w": "碗",
+       "py": "wǎn",
+       "en": "bowl",
+       "es": "tazón"
+      },
+      {
+       "w": "容易",
+       "py": "róng yì",
+       "en": "easy",
+       "es": "fácil"
+      },
+      {
+       "w": "吃",
+       "py": "chī",
+       "en": "eat",
+       "es": "comer"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "有些",
+       "py": "yǒu xiē",
+       "en": "some",
+       "es": "algunas"
+      },
+      {
+       "w": "东西",
+       "py": "dōng xi",
+       "en": "things",
+       "es": "cosas"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "不爱吃",
+       "py": "bù ài chī",
+       "en": "dislike eating",
+       "es": "no les gusta comer"
+      },
+      {
+       "w": "可能",
+       "py": "kě néng",
+       "en": "may",
+       "es": "puede"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "be",
+       "es": "ser"
+      },
+      {
+       "w": "因为",
+       "py": "yīn wèi",
+       "en": "because",
+       "es": "porque"
+      },
+      {
+       "w": "牙齿",
+       "py": "yá chǐ",
+       "en": "teeth",
+       "es": "dientes"
+      },
+      {
+       "w": "咬",
+       "py": "yǎo",
+       "en": "bite",
+       "es": "morder"
+      },
+      {
+       "w": "不动",
+       "py": "bù dòng",
+       "en": "cannot move",
+       "es": "no poder"
+      },
+      {
+       "w": "了",
+       "py": "le",
+       "en": "anymore"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "When we enjoy food, please prepare a small bowl of easy-to-eat food for them, because some things they dislike eating may be because their teeth can no longer bite them.",
+     "es": "Cuando disfrutamos de la comida, por favor prepáreles un pequeño tazón de algo fácil de comer, porque puede que algunas cosas que no les gusta comer sea porque sus dientes ya no pueden morderlas."
+    }
+   ]
+  },
+  {
+   "sentences": [
+    {
+     "tokens": [
+      {
+       "w": "从",
+       "py": "cóng",
+       "en": "from",
+       "es": "desde"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "we",
+       "es": "nosotros"
+      },
+      {
+       "w": "出生",
+       "py": "chū shēng",
+       "en": "birth",
+       "es": "nacimiento"
+      },
+      {
+       "w": "开始",
+       "py": "kāi shǐ",
+       "en": "begin",
+       "es": "comenzar"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "父母",
+       "py": "fù mǔ",
+       "en": "parents",
+       "es": "padres"
+      },
+      {
+       "w": "就",
+       "py": "jiù",
+       "en": "then",
+       "es": "entonces"
+      },
+      {
+       "w": "在",
+       "py": "zài",
+       "en": "at",
+       "es": "en"
+      },
+      {
+       "w": "不停地",
+       "py": "bù tíng de",
+       "en": "incessantly",
+       "es": "incesantemente"
+      },
+      {
+       "w": "忙碌",
+       "py": "máng lù",
+       "en": "busy",
+       "es": "ocupado"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "教",
+       "py": "jiāo",
+       "en": "teach",
+       "es": "enseñar"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "us",
+       "es": "nosotros"
+      },
+      {
+       "w": "生活",
+       "py": "shēng huó",
+       "en": "life",
+       "es": "vida"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "基本",
+       "py": "jī běn",
+       "en": "basic",
+       "es": "básico"
+      },
+      {
+       "w": "能力",
+       "py": "néng lì",
+       "en": "ability",
+       "es": "capacidad"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "把",
+       "py": "bǎ",
+       "en": "take",
+       "es": "tomar"
+      },
+      {
+       "w": "人生",
+       "py": "rén shēng",
+       "en": "life",
+       "es": "vida"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "经验",
+       "py": "jīng yàn",
+       "en": "experience",
+       "es": "experiencia"
+      },
+      {
+       "w": "告诉",
+       "py": "gào su",
+       "en": "tell",
+       "es": "decir"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "us",
+       "es": "nosotros"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "还",
+       "py": "hái",
+       "en": "also",
+       "es": "también"
+      },
+      {
+       "w": "让",
+       "py": "ràng",
+       "en": "let",
+       "es": "dejar"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "us",
+       "es": "nosotros"
+      },
+      {
+       "w": "读书",
+       "py": "dú shū",
+       "en": "study",
+       "es": "estudiar"
+      },
+      {
+       "w": "学习",
+       "py": "xué xí",
+       "en": "learn",
+       "es": "aprender"
+      },
+      {
+       "w": "……"
+      }
+     ],
+     "en": "From the moment we are born, our parents are constantly busy, teaching us basic life skills, telling us their life experiences, and letting us study and learn...",
+     "es": "Desde que nacemos, nuestros padres están constantemente ocupados, enseñándonos habilidades básicas para la vida, contándonos sus experiencias de vida y dejándonos estudiar y aprender..."
+    },
+    {
+     "tokens": [
+      {
+       "w": "所以",
+       "py": "suǒ yǐ",
+       "en": "so",
+       "es": "así que"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "they",
+       "es": "ellos"
+      },
+      {
+       "w": "真的",
+       "py": "zhēn de",
+       "en": "really",
+       "es": "realmente"
+      },
+      {
+       "w": "动",
+       "py": "dòng",
+       "en": "move",
+       "es": "mover"
+      },
+      {
+       "w": "不了",
+       "py": "bù liǎo",
+       "en": "cannot",
+       "es": "no poder"
+      },
+      {
+       "w": "了",
+       "py": "le"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "我们",
+       "py": "wǒ men",
+       "en": "we",
+       "es": "nosotros"
+      },
+      {
+       "w": "要",
+       "py": "yào",
+       "en": "must",
+       "es": "deber"
+      },
+      {
+       "w": "记住",
+       "py": "jì zhù",
+       "en": "remember",
+       "es": "recordar"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "look at",
+       "es": "mirar"
+      },
+      {
+       "w": "父母",
+       "py": "fù mǔ",
+       "en": "parents",
+       "es": "padres"
+      },
+      {
+       "w": "就",
+       "py": "jiù",
+       "en": "then",
+       "es": "entonces"
+      },
+      {
+       "w": "是",
+       "py": "shì",
+       "en": "is",
+       "es": "es"
+      },
+      {
+       "w": "看",
+       "py": "kàn",
+       "en": "look at",
+       "es": "mirar"
+      },
+      {
+       "w": "自己",
+       "py": "zì jǐ",
+       "en": "oneself",
+       "es": "uno mismo"
+      },
+      {
+       "w": "的",
+       "py": "de",
+       "en": "of",
+       "es": "de"
+      },
+      {
+       "w": "未来",
+       "py": "wèi lái",
+       "en": "future",
+       "es": "futuro"
+      },
+      {
+       "w": "。"
+      }
+     ],
+     "en": "So, if one day they really cannot move, we must remember that looking at our parents is looking at our own future.",
+     "es": "Así que, si un día ellos realmente no pueden moverse, debemos recordar que mirar a nuestros padres es mirar nuestro propio futuro."
+    },
+    {
+     "tokens": [
+      {
+       "w": "如果",
+       "py": "rú guǒ",
+       "en": "if",
+       "es": "si"
+      },
+      {
+       "w": "有",
+       "py": "yǒu",
+       "en": "there is",
+       "es": "hay"
+      },
+      {
+       "w": "一天",
+       "py": "yī tiān",
+       "en": "one day",
+       "es": "un día"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "像",
+       "py": "xiàng",
+       "en": "like",
+       "es": "como"
+      },
+      {
+       "w": "他们",
+       "py": "tā men",
+       "en": "them",
+       "es": "ellos"
+      },
+      {
+       "w": "一样",
+       "py": "yī yàng",
+       "en": "same",
+       "es": "igual"
+      },
+      {
+       "w": "老",
+       "py": "lǎo",
+       "en": "old",
+       "es": "viejo"
+      },
+      {
+       "w": "时",
+       "py": "shí",
+       "en": "when",
+       "es": "cuando"
+      },
+      {
+       "w": "，"
+      },
+      {
+       "w": "你",
+       "py": "nǐ",
+       "en": "you",
+       "es": "tú"
+      },
+      {
+       "w": "希望",
+       "py": "xī wàng",
+       "en": "hope",
+       "es": "esperar"
+      },
+      {
+       "w": "怎么",
+       "py": "zěn me",
+       "en": "how",
+       "es": "cómo"
+      },
+      {
+       "w": "过",
+       "py": "guò",
+       "en": "live",
+       "es": "vivir"
+      },
+      {
+       "w": "？"
+      }
+     ],
+     "en": "If one day, when you are old like them, how do you hope to live?",
+     "es": "Si un día, cuando seas viejo como ellos, ¿cómo esperas vivir?"
+    }
+   ]
+  }
+ ]
+}

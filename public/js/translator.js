@@ -774,6 +774,17 @@ function wordBodyHTML(text, py) {
   return charHTML(text, py ?? '');
 }
 
+// A word's study status changed (e.g. from its modal): repaint every occurrence in the
+// translations on screen right away, in place, so nothing re-renders or scrolls.
+export function syncTranslatorWordStatus(word) {
+  const known = state.known?.has(word);
+  document.querySelectorAll('.tr-result .tx-w').forEach(el => {
+    if (el.dataset.w !== word) return;
+    el.classList.toggle('tx-known', !!known);
+    el.classList.toggle('tx-review', !known && !!state.unknown?.has(word));
+  });
+}
+
 function renderTokens(zhText, tokens, resultEl) {
   const list = (tokens && tokens.length) ? tokensFromServer(tokens, zhText) : tokensFromSegment(zhText);
 
@@ -824,7 +835,7 @@ function closeGlossPop() {
 // Shows the word's translation in the profile's current language (state.lang), read
 // from the glosses saved in the token JSON ({ en, es }). Only for older saved
 // messages that lack that language is it fetched (and cached) via the translator.
-function showGlossPop(anchor, word, glosses = {}) {
+export function showGlossPop(anchor, word, glosses = {}) {
   const sameAnchor = glossPop && glossPop._anchor === anchor;
   closeGlossPop();
   if (sameAnchor) return;
