@@ -165,6 +165,10 @@ button { font:inherit; color:inherit; border:none; background:none; cursor:point
   transition: opacity 220ms ease;
 }
 .screen.active { opacity:1; pointer-events:all; }
+/* pointer-events is inherited, but a child that sets its own (the translator composer's
+   input pill, fabs…) would stay tappable on top of the active screen even though its
+   own screen is invisible. */
+.screen:not(.active) * { pointer-events:none !important; }
 
 /* ── TAB BAR ── */
 .tabbar {
