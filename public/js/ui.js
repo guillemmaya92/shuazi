@@ -11,8 +11,8 @@ import { mountVirtualGrid, destroyAllVirtualGrids, VIRTUALIZE_THRESHOLD } from '
 import { maybeShowGroupsCoach } from './coach.js';
 import { openStrokeOrder } from './stroke-order.js';
 import { startTour } from './tour.js';
-import { initAddWord } from './add-word.js';
-import { enableMeaningEdit, enablePhraseEdit, enableHskEdit } from './admin-edit.js';
+import { initAddWord, deleteWordFlow } from './add-word.js';
+import { enableMeaningEdit, enablePhraseEdit, enableHskEdit, adminEditOn } from './admin-edit.js';
 import { renderTexts, syncTextWordStatus, getAdminDelete, setAdminDelete, closeText, toggleTextHighlight, toggleTextPinyin, toggleTextStatus, toggleTextListen, stopTextAudio, setReaderMode } from './texts.js';
 
 // Speaker icon + helper for the per-modal "listen" button (mirrors cards.js).
@@ -1245,6 +1245,23 @@ export async function openWordModal(word, backStack = []) {
   wireModalBack(backStack);
   wireStrokeOpen(word.word);
   wireStatusChip(modalContent, word, word.word);
+
+  // Admin mode: delete the word (and, if no other word uses them, its characters).
+  if (adminEditOn()) {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = t('delWord.button');
+    del.style.cssText = 'margin-top:10px;width:100%;padding:11px;border-radius:12px;background:transparent;border:1px solid var(--bdr);color:#c04050;font-size:.78rem;font-weight:600;cursor:pointer';
+    del.addEventListener('click', async () => {
+      del.disabled = true;
+      const out = await deleteWordFlow(word);
+      if (!out) { del.disabled = false; return; }
+      closeModal();
+      stats();                    // counters + persists the cleaned study state
+      repaintGroupsKeepScroll();  // the word (and characters) disappear from the grid
+    });
+    modalContent.appendChild(del);
+  }
 
   const deeper = [...backStack, { kind: 'word', data: word }];
   modalContent.querySelectorAll('.char-chip-link').forEach(btn => {

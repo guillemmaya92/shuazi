@@ -121,6 +121,69 @@ function addToState(out) {
   }
 }
 
+/* ── Delete a word (admins only) ──
+   The red button at the bottom of a word's modal. It asks the database what would go
+   (admin_delete_word with p_dry_run), shows it for confirmation, and only then deletes: the
+   word, its phrases that nobody else has, and the characters no other word uses any more.
+   The database function does it all in one transaction and re-checks is_admin(). */
+
+// Takes the deleted rows out of the in-memory data, so Groups, the study deck and the open
+// modals stop showing them without a reload.
+function removeFromState(out) {
+  const w = out.word;
+  const goneIds = new Set((out.deleted_chars || []).map(c => c.id));
+  const goneChars = new Set((out.deleted_chars || []).map(c => c.char));
+
+  // New arrays (not in place): code that caches lookups by array identity rebuilds them.
+  state.WORDS = (state.WORDS || []).filter(x => x.id !== w.id);
+  state.CHARACTERS = (state.CHARACTERS || []).filter(c => !goneIds.has(c.id));
+  for (const id of goneIds) delete state.charById?.[id];
+  for (const set of Object.values(state.charsByComponent || {})) for (const id of goneIds) set.delete(id);
+  delete state.phrasesByWord?.[w.id];
+  for (const key of Object.keys(state.wordsByChar || {})) {
+    if (goneChars.has(key)) delete state.wordsByChar[key];
+    else state.wordsByChar[key] = state.wordsByChar[key].filter(x => x.dbId !== w.id);
+  }
+  state.deck = (state.deck || []).filter(c => !(c.isWord ? c.id === w.id : goneIds.has(c.id)));
+
+  // Study status and SRS schedule are keyed by the text, shared by a character and a word that
+  // are written the same: forget a key only when nothing with that text is left.
+  const alive = key => state.WORDS.some(x => x.word === key) || state.CHARACTERS.some(c => c.char === key);
+  for (const key of new Set([w.word, ...goneChars])) {
+    if (alive(key)) continue;
+    state.known.delete(key);
+    state.unknown.delete(key);
+    delete state.schedule?.[key];
+  }
+}
+
+// Returns the database's answer when the word was deleted, or null (cancelled / failed).
+export async function deleteWordFlow(word) {
+  if (!word?.id || !state.supaUser) return null;
+  const call = dry => supa.rpc('admin_delete_word', { p_id: word.id, p_dry_run: dry });
+  try {
+    const { data: pre, error } = await call(true);
+    if (error || !pre) throw error || new Error('empty answer');
+    if (pre.status === 'not_found') { window.alert(t('delWord.error')); return null; }
+
+    const gone = (pre.deleted_chars || []).map(c => c.char).join(' ');
+    const lines = [t('delWord.confirm').replace('{w}', word.word), ''];
+    lines.push(gone ? t('delWord.lineChars').replace('{c}', gone) : t('delWord.lineNoChars'));
+    if (pre.phrases_deleted) lines.push(t('delWord.linePhrases').replace('{n}', pre.phrases_deleted));
+    if (pre.word_progress || pre.char_progress) lines.push(t('delWord.lineProgress'));
+    if (!window.confirm(lines.join('\n'))) return null;
+
+    const { data: out, error: err2 } = await call(false);
+    if (err2 || out?.status !== 'deleted') throw err2 || new Error('not deleted');
+    removeFromState(out);
+    return out;
+  } catch (e) {
+    console.error('delete word failed:', e);
+    window.alert(`${t('delWord.error')}\n${e?.message || ''}`.trim());
+    return null;
+  }
+}
+
 async function processWord() {
   if (busy) return;
   const word = els.word.value.trim();
