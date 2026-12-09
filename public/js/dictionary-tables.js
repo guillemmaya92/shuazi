@@ -13,7 +13,7 @@
    This file has no imports and touches no browser API, so Node can import it too. */
 export const DICTIONARY_TABLES = {
   chars:          { columns: 'id, char, pinyin, meaning, meaning_es, radical, hsk, stroke, productive, frequency, pos', order: ['id'] },
-  words:          { columns: 'id, word, pinyin, meaning, meaning_es, hsk, productive, frequency, stroke, pos', order: ['id'] },
+  words:          { columns: 'id, word, pinyin, meaning, meaning_es, hsk, productive, frequency, stroke, pos, antonym', order: ['id'] },
   radicals:       { columns: 'id, radical, traditional, pinyin, meaning, meaning_es, stroke, productive, frequency', order: ['id'] },
   components:     { columns: 'id, component, pinyin, meaning, meaning_es, stroke, productive, frequency', order: ['id'] },
   component_char: { columns: 'id_component, id_char', order: ['id_component', 'id_char'] },

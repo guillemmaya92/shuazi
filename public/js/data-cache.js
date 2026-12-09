@@ -28,7 +28,7 @@
 
 const DB_NAME = 'shuazi-data';
 const STORE = 'tables';
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;   // how long a copy is trusted without asking the server
 const REFRESH_DELAY_MS = 4000;           // background refreshes wait until the app has started
 const SNAPSHOT_DIR = './data/';

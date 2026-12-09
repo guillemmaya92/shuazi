@@ -494,6 +494,15 @@ body.reader-open .texts-fab:not(.texts-del-fab):not(.texts-audio-fab):not(.tx-pl
 .char-chip-link .cc-py { color:var(--blue); }
 @media (hover:hover) and (pointer:fine) { .char-chip-link:hover { background:color-mix(in srgb, var(--blue) 22%, transparent); border-color:var(--blue); } }
 .char-chip-link:active { transform:scale(.94); background:color-mix(in srgb, var(--blue) 30%, transparent); }
+.char-chip-grey { background:color-mix(in srgb, var(--muted) 15%, transparent); border-color:color-mix(in srgb, var(--muted) 40%, transparent); }
+.char-chip-grey .cc-glyph, .char-chip-grey .cc-py { color:color-mix(in srgb, var(--muted) 65%, var(--txt)); }
+@media (hover:hover) and (pointer:fine) { .char-chip-grey:hover { background:color-mix(in srgb, var(--muted) 24%, transparent); border-color:var(--muted); } }
+.char-chip-grey:active { background:color-mix(in srgb, var(--muted) 34%, transparent); }
+.char-chip-white { background:var(--surf2); border-color:var(--bdr); }
+.char-chip-white .cc-glyph { color:var(--txt); }
+.char-chip-white .cc-py { color:var(--muted); }
+@media (hover:hover) and (pointer:fine) { .char-chip-white.char-chip-link:hover { background:var(--surf2); border-color:var(--muted); } }
+.char-chip-white.char-chip-link:active { background:var(--bdr); }
 .char-chip-radical { background:var(--radical-bg); border-color:color-mix(in srgb, var(--radical) 35%, transparent); }
 .char-chip-radical .cc-glyph, .char-chip-radical .cc-py { color:var(--radical); }
 @media (hover:hover) and (pointer:fine) { .char-chip-radical:hover { background:color-mix(in srgb, var(--radical) 22%, transparent); border-color:var(--radical); } }
@@ -1774,6 +1783,10 @@ body.account-open .account-scrim { pointer-events: auto; }
   white-space:pre-wrap; word-break:break-word;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
+
+/* A sent message with Chinese: its words are tappable (same reader markup and display
+   toggles as the translation). Pinyin floats above each word, so give it room. */
+.tr-bubble.tr-reader.tx-py { line-height:2; }
 
 /* Copy / Edit popover raised below the sent bubble (built in translator.js). */
 .tr-copy-pop {

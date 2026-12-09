@@ -1225,6 +1225,24 @@ export async function openWordModal(word, backStack = []) {
       ).join('')
     : '<span class="char-chip-empty">—</span>';
 
+  // Antonym(s): each one that exists in the dictionary becomes a grey, tappable chip.
+  const antonymWords = String(word.antonym ?? '').split(/[,;，、/\s]+/).filter(Boolean)
+    .map(a => {
+      const w = state.WORDS?.find(x => x.word === a);
+      if (w) return { word: w.word, pinyin: w.pinyin, inWords: true };
+      // Not in words: keep the chip whole, but build its pinyin from each character in chars.
+      const chars = [...a].map(ch => state.CHARACTERS?.find(x => x.char === ch));
+      const pinyin = chars.every(Boolean) ? chars.map(c => c.pinyin).join(' ') : '';
+      return { word: a, pinyin, inWords: false, isChar: chars.length === 1 && !!chars[0] };
+    });
+  // In words: grey + tappable (word sheet). Not in words: white; tappable only if it is a single character.
+  const antonymsHTML = antonymWords.map(a => {
+    const inner = `<span class="cc-glyph">${a.word}</span>${a.pinyin ? `<span class="cc-py">${a.pinyin}</span>` : ''}`;
+    if (a.inWords) return `<button type="button" class="char-chip char-chip-link char-chip-grey" data-antonym="${a.word}">${inner}</button>`;
+    if (a.isChar)  return `<button type="button" class="char-chip char-chip-link char-chip-white" data-antchar="${a.word}">${inner}</button>`;
+    return `<span class="char-chip char-chip-white">${inner}</span>`;
+  }).join('');
+
   modalContent.dataset.type = 'word';
   modalReopen = () => openWordModal(word, backStack);
   const backHTML = modalHeadHTML('word', backStack, statusChipHTML(word.word));
@@ -1237,7 +1255,8 @@ export async function openWordModal(word, backStack = []) {
       <div class="info-cell cell-listen"><div class="cell-listen-main"><div class="lbl">${t('lbl.pinyin')}</div><div class="val">${word.pinyin ?? '—'}</div></div><button class="cell-listen-btn" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>
       <div class="info-cell"><div class="lbl">${t('lbl.pos')}</div><div class="char-chips">${posHTML}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val" data-meaning>${word.meaning ?? '—'}</div></div>
-      <div class="info-cell full"><div class="lbl">${t('lbl.characters')}</div><div class="char-chips stack">${charsHTML}</div></div>
+      <div class="info-cell${antonymWords.length ? '' : ' full'}"><div class="lbl">${t('lbl.characters')}</div><div class="char-chips stack">${charsHTML}</div></div>
+      ${antonymWords.length ? `<div class="info-cell"><div class="lbl">${t('lbl.antonyms')}</div><div class="char-chips stack">${antonymsHTML}</div></div>` : ''}
       <div class="info-cell full"><div class="lbl">${t('lbl.phrases')}</div><div class="word-phrases-list" id="wm-phrases"><span style="color:var(--faint);font-size:.75rem">${t('word.loading')}</span></div></div>
     </div>
   `;
@@ -1266,7 +1285,19 @@ export async function openWordModal(word, backStack = []) {
   }
 
   const deeper = [...backStack, { kind: 'word', data: word }];
-  modalContent.querySelectorAll('.char-chip-link').forEach(btn => {
+  modalContent.querySelectorAll('.char-chip-link[data-antonym]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const w = state.WORDS?.find(x => x.word === btn.dataset.antonym);
+      if (w) openWordModal(w, deeper);
+    });
+  });
+  modalContent.querySelectorAll('.char-chip-link[data-antchar]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = state.CHARACTERS?.find(x => x.char === btn.dataset.antchar);
+      if (c) openModal(c, deeper);
+    });
+  });
+  modalContent.querySelectorAll('.char-chip-link[data-char]').forEach(btn => {
     btn.addEventListener('click', () => {
       const ch   = btn.dataset.char;
       const card = state.CHARACTERS.find(c => c.char === ch);

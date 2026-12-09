@@ -44,6 +44,17 @@ const zhPrompt = () =>
   "No pinyin, no explanations. " +
   `Reply with JSON only, exactly in this shape: {"t":[{"zh":"","en":"","es":""}]}`;
 
+// Segment mode: the user message is Chinese text that must NOT be translated. It is only cut
+// into word tokens (same shape and glosses as the Chinese mode), so the sent message can be
+// shown as tappable words. The client discards any reply whose tokens do not rebuild the text.
+const segmentPrompt = () =>
+  "You are a Chinese linguist. The user message is a text that contains Chinese. Do NOT translate it, do NOT correct it, do NOT convert between simplified and traditional: segment it exactly as written into natural word-level tokens, using standard dictionary words (keep compounds and idioms whole), in the same order. " +
+  `Concatenating the "zh" fields of ALL tokens MUST reproduce the user message exactly, character by character, ignoring only spaces and line breaks (never output those). ` +
+  `Every punctuation mark is its own token. A Latin word or a number (for example "iPhone" or "2024") stays whole as one token with empty glosses. ` +
+  `For each Chinese token: "zh" is one Chinese word; "en" and "es" give what THAT CHINESE WORD itself means in English and Spanish, as a dictionary would for its sense in this sentence — faithful to the Chinese characters, not a paraphrase of the sentence. Use 1 word where possible, at most 3 for idioms, particles or compounds; no articles, no slashes or alternatives, just the single best meaning (empty strings for punctuation). ` +
+  "No pinyin, no explanations. " +
+  `Reply with JSON only, exactly in this shape: {"t":[{"zh":"","en":"","es":""}]}`;
+
 // Plain mode (any non-Chinese target): just the translation, no tokens/glosses.
 const plainPrompt = (langName) =>
   `You are a professional translator. Translate the user message into ${langName}. ` +
@@ -145,7 +156,8 @@ function json(body, status = 200) {
 //   { errorResponse }              — a hard failure to return to the client as-is
 //   { invalid: true, finish_reason} — parsed but not a usable translation (retry)
 //   { translation, tokens }         — a validated translation
-async function attemptTranslation(key, text, system, isZh) {
+// `expected` (segment mode): the tokens must rebuild this text, ignoring whitespace.
+async function attemptTranslation(key, text, system, isZh, expected = null) {
   let resp;
   try {
     resp = await callDeepSeekWithRetry(key, text, system);
@@ -207,6 +219,13 @@ async function attemptTranslation(key, text, system, isZh) {
     tokens = null;
   }
 
+  // Segment mode: the tokens must rebuild the source exactly (ignoring whitespace), otherwise
+  // the model changed the text — invalid, so the caller retries instead of returning it.
+  if (expected !== null && translation.replace(/\s+/g, "") !== expected.replace(/\s+/g, "")) {
+    console.error("Segmentation does not rebuild the source", { contentPreview: content.slice(0, 300) });
+    return { invalid: true, finish_reason: choice?.finish_reason };
+  }
+
   // Validate: a Chinese translation must contain Han characters. Without them the
   // model echoed/garbled the input instead of translating — treat it as invalid so
   // the caller retries (and, failing that, returns an error) rather than showing it.
@@ -225,9 +244,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  let text, target;
+  let text, target, mode;
   try {
-    ({ text, target } = await req.json());
+    ({ text, target, mode } = await req.json());
   } catch {
     return json({ error: "Invalid JSON body" }, 400);
   }
@@ -241,8 +260,9 @@ Deno.serve(async (req) => {
   // Default to Chinese for older clients that don't send a target. (Older clients
   // may still send a "gloss" field; it's ignored now that tokens carry both languages.)
   target = typeof target === "string" && LANGS[target] ? target : "zh";
-  const isZh = target === "zh";
-  const system = isZh ? zhPrompt() : plainPrompt(LANGS[target]);
+  const isSegment = mode === "segment";   // segment-only: no translation (see segmentPrompt)
+  const isZh = isSegment || target === "zh";
+  const system = isSegment ? segmentPrompt() : isZh ? zhPrompt() : plainPrompt(LANGS[target]);
 
   const key = Deno.env.get("DEEPSEEK_API_KEY")?.trim();
   if (!key) return json({ error: "Server not configured" }, 500);
@@ -252,7 +272,7 @@ Deno.serve(async (req) => {
   // second attempt usually succeeds. Hard upstream errors return immediately.
   let result;
   for (let attempt = 0; attempt <= MAX_CONTENT_RETRIES; attempt++) {
-    result = await attemptTranslation(key, text, system, isZh);
+    result = await attemptTranslation(key, text, system, isZh, isSegment ? text : null);
     if (result.errorResponse) return result.errorResponse;
     if (!result.invalid) break;
   }

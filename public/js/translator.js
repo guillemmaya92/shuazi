@@ -133,6 +133,52 @@ async function translate(text, target) {
   return result;
 }
 
+// ── Segmenting the SENT message ──
+// A message that contains Chinese is shown as tappable words. DeepSeek cuts it into word
+// tokens (same shape and EN/ES glosses as a Chinese translation) in a call that runs next to
+// the translation. Until it arrives — and for older messages saved without it — the bubble
+// uses the local pinyin-pro segmentation, so it is tappable right away.
+const SEG_MAX_CHARS = 300;   // longer messages keep the local segmentation (the reply would not fit)
+const stripWs = s => String(s).replace(/\s+/g, '');
+
+// Keeps only well-formed tokens and checks that they rebuild `text` exactly (ignoring spaces
+// and line breaks). Returns the cleaned tokens, or null when they do not.
+function cleanSourceTokens(tokens, text) {
+  if (!Array.isArray(tokens)) return null;
+  const s = v => (typeof v === 'string' ? v.trim() : '');
+  const out = tokens
+    .filter(t => t && typeof t.zh === 'string')
+    .map(t => ({ zh: stripWs(t.zh), en: s(t.en), es: s(t.es) }))
+    .filter(t => t.zh);
+  return out.length && out.map(t => t.zh).join('') === stripWs(text) ? out : null;
+}
+
+// AI segmentation of a Chinese message: the tokens, or null (no Chinese, too long, an
+// unusable reply or a network error). Never rejects: the bubble just keeps the local one.
+async function segmentSource(text) {
+  if (!CJK_RE.test(text) || [...text].length > SEG_MAX_CHARS) return null;
+  const cacheKey = `tr:seg:${text}`;
+  try {
+    const hit = cleanSourceTokens(JSON.parse(localStorage.getItem(cacheKey)), text);
+    if (hit) return hit;
+  } catch { /* ignore parse/quota errors */ }
+  try {
+    const response = await fetch(`${SUPA_URL}/functions/v1/translator`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, target: 'zh', mode: 'segment' }),
+    });
+    const data = await response.json().catch(() => ({}));
+    const tokens = response.ok ? cleanSourceTokens(data.tokens, text) : null;
+    if (!tokens) return null;
+    try { localStorage.setItem(cacheKey, JSON.stringify(tokens)); } catch { /* quota full — skip */ }
+    return tokens;
+  } catch (e) {
+    console.warn('Translator: could not segment the message:', e);
+    return null;
+  }
+}
+
 // ── Reading text from photos ──
 const MAX_IMAGES = 5;        // must match the image-text Edge Function
 const IMG_MAX_SIDE = 1600;   // longest side sent to the server (px)
@@ -564,13 +610,56 @@ function closeCopyPop() {
 // The sent message isn't text-selectable; tapping its bubble raises a small popover
 // with Copy — and, when `onEdit` is given, Edit — instead of the native selection
 // menu. Edit hands the text back to the composer to be corrected and re-sent.
+// When the bubble shows tappable Chinese words (.tx-w / .tx-u), a tap ON a word opens that
+// word instead (see wireWordTaps); the popover then opens from a tap beside the words or a
+// long press on one.
 function wireCopyPopover(bubbleEl, getText, onEdit, onDelete) {
+  const onWord = e => !!e.target.closest('.tx-w, .tx-u');
+
   bubbleEl.addEventListener('click', e => {
+    if (onWord(e)) return;
     e.stopPropagation();
+    togglePop(false);
+  });
+
+  // Long press on a word: the popover, without the tap that follows the release.
+  let pressTimer = null, swallowClick = false, px = 0, py = 0;
+  const cancelPress = () => { clearTimeout(pressTimer); pressTimer = null; };
+  bubbleEl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    cancelPress();
+    if (!onWord(e)) return;
+    px = e.clientX; py = e.clientY;
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      swallowClick = true;
+      navigator.vibrate?.(15);
+      togglePop(true);
+    }, 450);
+  });
+  bubbleEl.addEventListener('pointermove', e => {
+    if (pressTimer && (Math.abs(e.clientX - px) > 8 || Math.abs(e.clientY - py) > 8)) cancelPress();
+  });
+  const endPress = () => {
+    cancelPress();
+    if (swallowClick) setTimeout(() => { swallowClick = false; }, 400);   // no click came: do not eat the next tap
+  };
+  bubbleEl.addEventListener('pointerup', endPress);
+  bubbleEl.addEventListener('pointercancel', endPress);
+  bubbleEl.addEventListener('pointerleave', cancelPress);
+  bubbleEl.addEventListener('contextmenu', e => { if (onWord(e)) e.preventDefault(); });
+  bubbleEl.addEventListener('click', e => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }, true);
+
+  function togglePop(forceOpen) {
     // A second tap on the same bubble dismisses; any other tap replaces the pop.
     const sameAnchor = openCopyPop && openCopyPop._anchor === bubbleEl;
     closeCopyPop();
-    if (sameAnchor) return;
+    if (sameAnchor && !forceOpen) return;
 
     const pop = document.createElement('div');
     pop.className = 'tr-copy-pop';
@@ -620,7 +709,7 @@ function wireCopyPopover(bubbleEl, getText, onEdit, onDelete) {
     document.addEventListener('click', closeCopyPop);
     window.addEventListener('scroll', closeCopyPop, { capture: true, passive: true });
     window.addEventListener('resize', closeCopyPop);
-  });
+  }
 }
 
 // Index of the first occurrence of the `needle` char sequence in `hay`, at or
@@ -765,12 +854,40 @@ function lookupChar(c) {
 // One character with its pinyin floating above it (same markup as the Texts reader).
 const charHTML = (ch, py) => `<span class="tx-c">${escapeHtml(ch)}<span class="tx-p" aria-hidden="true">${escapeHtml(py)}</span></span>`;
 
-// Pinyin goes one syllable per character when the counts match; otherwise it is
-// centred over the whole word.
-function wordBodyHTML(text, py) {
+// One pinyin syllable per character of `text` ('' for a character that has none), or null
+// when the pinyin does not line up with the characters. 儿化: 儿 is written but its sound
+// joins the previous syllable (点儿 -> "diǎnr"), so it has no syllable of its own.
+// Same rule as the Texts reader.
+function syllablesFor(text, py) {
   const chars = [...text];
   const syl = String(py ?? '').trim().split(/\s+/).filter(Boolean);
-  if (chars.length > 1 && syl.length === chars.length) return chars.map((c, i) => charHTML(c, syl[i])).join('');
+  if (!syl.length) return null;
+  if (syl.length === chars.length) return syl;
+  if (syl.length < chars.length) {
+    let k = 0;
+    const out = chars.map((c, i) => (c === '儿' && i > 0 && k > 0 && /r$/.test(syl[k - 1])) ? '' : (syl[k++] ?? ''));
+    if (k === syl.length) return out;
+  }
+  return null;
+}
+
+// Last resort when the given pinyin does not line up: read the word again, one syllable per
+// character (Han only; digits and letters get none). Null if the library is not loaded.
+function charSyllables(text) {
+  if (!pinyin) return null;
+  try {
+    const chars = [...text];
+    const arr = pinyin(text, { type: 'array' });
+    return arr.length === chars.length ? chars.map((c, i) => (CJK_RE.test(c) ? arr[i] : '')) : null;
+  } catch { return null; }
+}
+
+// Every character of a word gets its own pinyin above it, like in Texts. Only a word
+// whose pinyin cannot be split at all is centred over the whole word.
+function wordBodyHTML(text, py) {
+  const chars = [...text];
+  const syl = chars.length > 1 ? (syllablesFor(text, py) || charSyllables(text)) : null;
+  if (syl) return chars.map((c, i) => charHTML(c, syl[i])).join('');
   return charHTML(text, py ?? '');
 }
 
@@ -778,38 +895,38 @@ function wordBodyHTML(text, py) {
 // translations on screen right away, in place, so nothing re-renders or scrolls.
 export function syncTranslatorWordStatus(word) {
   const known = state.known?.has(word);
-  document.querySelectorAll('.tr-result .tx-w').forEach(el => {
+  document.querySelectorAll('.tr-result .tx-w, .tr-bubble .tx-w').forEach(el => {
     if (el.dataset.w !== word) return;
     el.classList.toggle('tx-known', !!known);
     el.classList.toggle('tx-review', !known && !!state.unknown?.has(word));
   });
 }
 
-function renderTokens(zhText, tokens, resultEl) {
-  const list = (tokens && tokens.length) ? tokensFromServer(tokens, zhText) : tokensFromSegment(zhText);
+// A token that is not a word: punctuation, or a Latin word / number.
+const isPlainSeg = seg => seg.latin || (seg.punct ?? PUNCT_RE.test(seg.origin));
 
-  const html = list.map(seg => {
-    const isPunct = !seg.latin && (seg.punct ?? PUNCT_RE.test(seg.origin));
-    if (isPunct || seg.latin) return escapeHtml(seg.origin);
-    // Dictionary word first; otherwise a single character from the character set,
-    // so HSK underline and known / review background apply to it as well.
-    const row   = lookupWord(seg.origin) || lookupChar(seg.origin);
-    const known = state.known?.has(seg.origin) ? ' tx-known' : state.unknown?.has(seg.origin) ? ' tx-review' : '';
-    const attrs = `data-w="${escapeHtml(seg.origin)}" data-py="${escapeHtml(seg.result || '')}" data-g-en="${escapeHtml(seg.en || '')}" data-g-es="${escapeHtml(seg.es || '')}"`;
-    if (row) {
-      return `<span class="tx-w tx-h${row.hsk ?? 0}${known}" ${attrs}><span class="tx-b">${wordBodyHTML(seg.origin, seg.result)}</span></span>`;
-    }
-    return `<span class="tx-u" ${attrs}>${wordBodyHTML(seg.origin, seg.result)}</span>`;
-  }).join('');
+// Markup of one word. Dictionary word first; otherwise a single character from the
+// character set, so HSK underline and known / review background apply to it as well.
+function wordSpanHTML(seg) {
+  const row   = lookupWord(seg.origin) || lookupChar(seg.origin);
+  const known = state.known?.has(seg.origin) ? ' tx-known' : state.unknown?.has(seg.origin) ? ' tx-review' : '';
+  const attrs = `data-w="${escapeHtml(seg.origin)}" data-py="${escapeHtml(seg.result || '')}" data-g-en="${escapeHtml(seg.en || '')}" data-g-es="${escapeHtml(seg.es || '')}"`;
+  if (row) {
+    return `<span class="tx-w tx-h${row.hsk ?? 0}${known}" ${attrs}><span class="tx-b">${wordBodyHTML(seg.origin, seg.result)}</span></span>`;
+  }
+  return `<span class="tx-u" ${attrs}>${wordBodyHTML(seg.origin, seg.result)}</span>`;
+}
 
-  resultEl.className = 'tr-result js-result ' + readerClass();
-  resultEl.innerHTML = `<p>${html}</p>`;
-
-  // Tap a word to open its detail sheet (same one as in Texts / Groups). Words not
-  // in the dictionary fall back to the character sheet when they are one character.
-  resultEl.addEventListener('click', e => {
+// Tap a word to open its detail sheet (same one as in Texts / Groups). Words not in the
+// dictionary fall back to the character sheet when they are one character. One listener
+// per host, however many times it is repainted.
+function wireWordTaps(host) {
+  if (host.dataset.wordTaps) return;
+  host.dataset.wordTaps = '1';
+  host.addEventListener('click', e => {
     const el = e.target.closest('.tx-w, .tx-u');
     if (!el) return;
+    closeCopyPop();
     const w = el.dataset.w;
     const word = lookupWord(w);
     if (word) { openWordModal(word); return; }
@@ -819,8 +936,62 @@ function renderTokens(zhText, tokens, resultEl) {
     // Neither a word nor a character: show just the translation, no modal.
     e.stopPropagation();
     showGlossPop(el, w, { en: el.dataset.gEn, es: el.dataset.gEs });
-  });}
+  });
+}
 
+function renderTokens(zhText, tokens, resultEl) {
+  const list = (tokens && tokens.length) ? tokensFromServer(tokens, zhText) : tokensFromSegment(zhText);
+  const html = list.map(seg => isPlainSeg(seg) ? escapeHtml(seg.origin) : wordSpanHTML(seg)).join('');
+
+  resultEl.className = 'tr-result js-result ' + readerClass();
+  resultEl.innerHTML = `<p>${html}</p>`;
+  wireWordTaps(resultEl);
+}
+
+// The words of `original` as reader markup, keeping its spaces and line breaks exactly.
+// `list` holds render tokens (tokensFromServer / tokensFromSegment). Returns null when
+// they do not rebuild the text (the caller then shows it as plain text).
+function sourceHTML(original, list) {
+  const items = list.filter(seg => seg.origin && !/^\s+$/.test(seg.origin));
+  if (stripWs(items.map(seg => seg.origin).join('')) !== stripWs(original)) return null;
+  const chars = [...original];
+  let pos = 0;
+  const spaces = () => { let s = ''; while (pos < chars.length && /\s/.test(chars[pos])) s += chars[pos++]; return s; };
+  let html = '';
+  for (const seg of items) {
+    html += escapeHtml(spaces());
+    let raw = '';
+    for (let n = [...stripWs(seg.origin)].length; n > 0; n--) raw += spaces() + chars[pos++];
+    html += isPlainSeg(seg) ? escapeHtml(raw) : wordSpanHTML(seg);
+  }
+  return html + escapeHtml(spaces());
+}
+
+// Fills the sent bubble. A message with Chinese becomes tappable words: the AI tokens
+// (`srcTokens`) when there are any, the local pinyin-pro segmentation otherwise. Anything
+// else stays plain text. Returns true when words were drawn.
+function renderSourceBubble(bubbleEl, original, srcTokens) {
+  let html = null;
+  if (CJK_RE.test(original) && pinyin) {   // `pinyin` is set once the library has loaded
+    try {
+      const clean = srcTokens ? cleanSourceTokens(srcTokens, original) : null;
+      const list = clean ? tokensFromServer(clean, stripWs(original)) : tokensFromSegment(original);
+      html = sourceHTML(original, list);
+    } catch (e) { console.warn('Translator: could not split the message into words:', e); }
+  }
+  if (html == null) {
+    bubbleEl.classList.remove('texts-reader', 'tr-reader', 'tx-off', 'tx-py', 'tx-st');
+    bubbleEl.textContent = original;
+    return false;
+  }
+  bubbleEl.classList.add('texts-reader', 'tr-reader');
+  bubbleEl.classList.toggle('tx-off', !trPrefs.hl);
+  bubbleEl.classList.toggle('tx-py', trPrefs.py);
+  bubbleEl.classList.toggle('tx-st', trPrefs.st);
+  bubbleEl.innerHTML = html;
+  wireWordTaps(bubbleEl);
+  return true;
+}
 // Small popover with only the translation of a word that isn't in the dictionary.
 let glossPop = null;
 function closeGlossPop() {
@@ -1026,7 +1197,9 @@ export function initTranslator() {
   // swap it in place for an edited message. For Chinese it's the rich layout
   // (Original / Hanzi / Tokens); other targets drop the tokenized block and use
   // Web Speech for TTS.
-  function buildMessageEl(original, translation, tokens, target = 'zh') {
+  // `srcTokens`: the AI word segmentation of `original` when it has Chinese (optional: without
+  // it the bubble uses the local one).
+  function buildMessageEl(original, translation, tokens, target = 'zh', srcTokens = null) {
     const isZh = target === 'zh';
     const msg = msgTemplate.content.firstElementChild.cloneNode(true);
     applyStaticTranslations(msg);   // localize the cloned section titles
@@ -1036,10 +1209,11 @@ export function initTranslator() {
     const speakBtn   = msg.querySelector('.js-speak');
     const copyBtn    = msg.querySelector('.js-copy');
 
-    originalEl.textContent = original;
+    renderSourceBubble(originalEl, original, srcTokens);   // tappable words when it has Chinese
     zhLineEl.textContent   = translation;
 
-    // The sent bubble isn't text-selectable — tap it for a Copy / Edit / Delete popover.
+    // The sent bubble isn't text-selectable — tap it (beside its words) or long-press a word
+    // for a Copy / Edit / Delete popover.
     wireCopyPopover(originalEl, () => original,
       () => startEdit(msg, original, target),
       () => deleteMessage(msg));
@@ -1087,11 +1261,20 @@ export function initTranslator() {
 
     applyReaderPrefs(msg);
 
+    // The AI segmentation of the sent message arrived after the message was drawn: repaint
+    // the bubble with it. A Chinese→Chinese message is its own translation, so that block
+    // gets the same tokens.
+    msg._setSourceTokens = st => {
+      renderSourceBubble(originalEl, original, st);
+      if (isZh && !tokens && translation === original) renderTokens(translation, st, resultEl);
+      applyReaderPrefs(msg);
+    };
+
     return msg;
   }
 
-  function appendMessage(original, translation, tokens, target = 'zh') {
-    const msg = buildMessageEl(original, translation, tokens, target);
+  function appendMessage(original, translation, tokens, target = 'zh', srcTokens = null) {
+    const msg = buildMessageEl(original, translation, tokens, target, srcTokens);
     emptyEl.style.display = 'none';
     conversationEl.appendChild(msg);
     scrollToBottom();
@@ -1302,12 +1485,18 @@ export function initTranslator() {
         const read = await extractImageText(imgs.map(i => i.dataUrl));
         source = [text, read].filter(Boolean).join('\n');
       }
+      // A Chinese message is shown as tappable words: needs pinyin-pro whatever the target is.
+      if (CJK_RE.test(source)) await ensureLibs();
+      // AI segmentation of the sent message, in parallel with the translation. It never
+      // rejects (null on any problem) and the message does not wait for it.
+      const segPromise = segmentSource(source);
       const { translation: zh, tokens } = await translate(source, target);
       // Skip if the pending message was cleared meanwhile (e.g. a new chat opened).
       if (!pendingEl.parentNode) return;
       const row = { source_text: source, translation: zh, tokens: tokens ?? null, target };
       // Replace the dots with the resolved translation, in the same slot and state.
-      conversationEl.replaceChild(buildMessageEl(source, zh, tokens, target), pendingEl);
+      const msgEl = buildMessageEl(source, zh, tokens, target);
+      conversationEl.replaceChild(msgEl, pendingEl);
       syncNewChatBtn();   // the first finished translation reveals the New chat button
       if (editCtx && idx >= 0) messages[idx] = row; else messages.push(row);
       if (!editCtx) scrollToBottom();
@@ -1315,6 +1504,15 @@ export function initTranslator() {
       if (!chatId) chatId = newChatId();
       saveChat({ chat_id: chatId, title: titleFor(chatId, messages), messages, updated_at: new Date().toISOString() })
         .then(() => { if (document.body.classList.contains('recents-open')) loadHistory(); });
+      // When the AI segmentation arrives: repaint the bubble and save it with the message.
+      // Skipped if the message was deleted / replaced or another chat was opened meanwhile.
+      segPromise.then(st => {
+        if (!st || !messages.includes(row) || !msgEl.isConnected) return;
+        row.src_tokens = st;
+        if (target === 'zh' && !row.tokens && zh === source) row.tokens = st;
+        msgEl._setSourceTokens?.(st);
+        saveChat({ chat_id: chatId, title: titleFor(chatId, messages), messages, updated_at: new Date().toISOString() });
+      });
     } catch (e) {
       console.error(e);
       // Translation failed: restore the original message on an edit, or drop the
@@ -1843,7 +2041,7 @@ export function initTranslator() {
     chatId = row.chat_id;
     messages = (row.messages || []).map(m => ({ ...m }));
     // Older saved messages have no target — they were Chinese.
-    messages.forEach(m => appendMessage(m.source_text, m.translation, m.tokens, m.target || 'zh'));
+    messages.forEach(m => appendMessage(m.source_text, m.translation, m.tokens, m.target || 'zh', m.src_tokens));
   }
 
   historyBtn?.addEventListener('click', openHistory);
