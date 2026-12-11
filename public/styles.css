@@ -488,6 +488,15 @@ body.reader-open .texts-fab:not(.texts-del-fab):not(.texts-audio-fab):not(.tx-pl
 .char-chip .cc-py { font-size:.66rem; color:var(--muted); }
 .char-chips.stack .char-chip { flex-direction:column; gap:1px; padding:4px 8px; }
 .char-chips.stack .char-chip .cc-py { text-align:center; }
+/* One-row chips (word modal: Characters / Antonym): never wrap. At font-size 1rem they are exactly
+   the usual size (that is their maximum); fitChipRows() in ui.js lowers the font-size of the row
+   only as much as needed for every chip to fit on one line. Everything is in em so the whole
+   chip scales together. min-width:0 keeps the grid column from growing to fit the row. */
+.info-cell.chips-fit { min-width:0; }
+.char-chips.one-row { flex-wrap:nowrap; gap:.375em; font-size:1rem; }
+.char-chips.one-row .char-chip { flex:0 0 auto; gap:.0625em; padding:.25em .5em; border-radius:.625em; }
+.char-chips.one-row .char-chip .cc-glyph { font-size:1.05em; }
+.char-chips.one-row .char-chip .cc-py { font-size:.66em; white-space:nowrap; }
 .char-chip-empty { font-size:.85rem; color:var(--faint); }
 .char-chip-link { cursor:pointer; font:inherit; background:var(--blue-bg); border-color:color-mix(in srgb, var(--blue) 35%, transparent); transition:background .15s, border-color .15s, transform .1s; -webkit-tap-highlight-color:transparent; }
 .char-chip-link .cc-glyph { color:var(--blue); }

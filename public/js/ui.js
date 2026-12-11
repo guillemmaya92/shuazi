@@ -1206,6 +1206,32 @@ function wireStatusChip(container, item, key) {
   });
 }
 
+// Rows of chips that must stay on ONE line (.char-chips.one-row): use the biggest font-size, at
+// most the normal 16px, at which they all fit the width of their cell. Everything inside is in em.
+function fitChipRows(root) {
+  root.querySelectorAll('.char-chips.one-row').forEach(row => {
+    const fits = () => row.scrollWidth <= row.clientWidth + 0.5;
+    const fit = () => {
+      if (!row.clientWidth) return;            // not laid out yet
+      let lo = 5, hi = 16;
+      row.style.fontSize = hi + 'px';
+      if (fits()) return;
+      for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        row.style.fontSize = mid + 'px';
+        if (fits()) lo = mid; else hi = mid;
+      }
+      row.style.fontSize = lo + 'px';
+    };
+    fit();
+    document.fonts?.ready.then(fit);           // the CJK font can change the glyph widths
+    if (window.ResizeObserver) {
+      let w = row.clientWidth;
+      new ResizeObserver(() => { if (row.clientWidth !== w) { w = row.clientWidth; fit(); } }).observe(row);
+    }
+  });
+}
+
 export async function openWordModal(word, backStack = []) {
   if (tourSuppressModal) return;   // tour "mark" step: taps must not pop the modal
   fetchPhrasesForWord(word.id);    // start now, not after the sheet is up (cached: asking again is free)
@@ -1255,8 +1281,8 @@ export async function openWordModal(word, backStack = []) {
       <div class="info-cell cell-listen"><div class="cell-listen-main"><div class="lbl">${t('lbl.pinyin')}</div><div class="val">${word.pinyin ?? '—'}</div></div><button class="cell-listen-btn" aria-label="Listen to pronunciation">${MODAL_LISTEN_SVG}</button></div>
       <div class="info-cell"><div class="lbl">${t('lbl.pos')}</div><div class="char-chips">${posHTML}</div></div>
       <div class="info-cell full"><div class="lbl">${t('lbl.meaning')}</div><div class="val" data-meaning>${word.meaning ?? '—'}</div></div>
-      <div class="info-cell${antonymWords.length ? '' : ' full'}"><div class="lbl">${t('lbl.characters')}</div><div class="char-chips stack">${charsHTML}</div></div>
-      ${antonymWords.length ? `<div class="info-cell"><div class="lbl">${t('lbl.antonyms')}</div><div class="char-chips stack">${antonymsHTML}</div></div>` : ''}
+      <div class="info-cell chips-fit${antonymWords.length ? '' : ' full'}"><div class="lbl">${t('lbl.characters')}</div><div class="char-chips stack one-row">${charsHTML}</div></div>
+      ${antonymWords.length ? `<div class="info-cell chips-fit"><div class="lbl">${t('lbl.antonyms')}</div><div class="char-chips stack one-row">${antonymsHTML}</div></div>` : ''}
       <div class="info-cell full"><div class="lbl">${t('lbl.phrases')}</div><div class="word-phrases-list" id="wm-phrases"><span style="color:var(--faint);font-size:.75rem">${t('word.loading')}</span></div></div>
     </div>
   `;
@@ -1305,6 +1331,7 @@ export async function openWordModal(word, backStack = []) {
     });
   });
   openModalSheet();
+  fitChipRows(modalContent);
 
   await fetchPhrasesForWord(word.id);
   const phrasesEl = modalContent.querySelector('#wm-phrases');
