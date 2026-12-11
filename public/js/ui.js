@@ -2384,6 +2384,8 @@ function clearGroupFilters() {
   activeComponent = null;
   radicalsCollapsed = true;     // collapse both Radicals and Components grids
   componentsCollapsed = true;
+  // ...and every HSK grid, in both characters and words modes.
+  [1, 2, 3, 4, 5, 6, 7].forEach(h => { collapsedGroups.add(h); collapsedWordGroups.add(h); });
   searchBarWrap.classList.remove('open');
   searchToggleBtn.classList.remove('active');
   document.getElementById('searchHint').style.display = 'none';
