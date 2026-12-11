@@ -337,7 +337,7 @@ function b64ToUrl(b64, mime) {
 
 // Shared audio store: pre-generated clips live in the public Storage bucket
 // `tts` at v1/<sha256(voice|rate|text)>.mp3 (uploaded by
-// scripts/build_text_audio.py). Keep cachePath() identical to clip_path() there.
+// scripts/texts/build_text_audio.py). Keep cachePath() identical to clip_path() there.
 export const DEFAULT_TTS_VOICE = 'cmn-CN-Wavenet-A';
 const TTS_CACHE = 'shuazi-tts-v1';   // Cache Storage name (kept across deploys, see sw.js)
 export const ttsPublicUrl = path => `${SUPA_URL}/storage/v1/object/public/tts/${path}`;

@@ -1,6 +1,12 @@
-scripts/.certs/
-scripts/.words_cache.jsonscripts/.phrases_pinyin.jsonl
+scripts/dev/.certs/
+scripts/texts/.words_cache.json
+scripts/data/content_preview/
+scripts/.phrases_pinyin.jsonl
 scripts/.phrases_pinyin_failed.jsonl
+
+# Local secrets (tokens/passwords used by the scripts), kept in scripts/.env
+scripts/.env
+.env
 
 # Dictionary snapshot generated on every deploy (scripts/build/export-dictionary.mjs)
 public/data/

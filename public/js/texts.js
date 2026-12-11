@@ -889,7 +889,7 @@ async function toggleRead(id, btn) {
     const { error } = await q;
     if (error) throw error;
   } catch (e) {
-    // 'review' needs the text_progress.state check to allow it (scripts/supabase_texts.sql).
+    // 'review' needs the text_progress.state check to allow it (supabase/schema/tables/text_progress.sql).
     console.error('text progress save failed:', e);
   }
 }
@@ -1248,7 +1248,7 @@ export function toggleTextStatus() {
    well. A run token lets a tap on the button, closing the text or leaving the
    tab cancel the queue. */
 // Which voice reads each sentence is decided when the audio is generated
-// (supabase/functions/text-audio.js, scripts/build_text_audio.py) and stored per sentence in
+// (supabase/edge-functions/text-audio.js, scripts/texts/build_text_audio.py) and stored per sentence in
 // the audio manifest, so the reader does not need to know who speaks. `pitch` only matters
 // for the Web Speech fallback.
 const VOICE_PITCH = {
@@ -1256,8 +1256,8 @@ const VOICE_PITCH = {
   'cmn-CN-Standard-A': 1.3, 'cmn-CN-Standard-B': 0.9, 'cmn-CN-Standard-C': 0.6, 'cmn-CN-Standard-D': 1.0,
 };// Reading speed for passages, synthesized directly by the TTS (the app default
 // elsewhere is 0.9).
-// NOTE: LISTEN_RATE must match the one in supabase/functions/text-audio.js and
-// scripts/build_text_audio.py, which pre-generate each text's audio (the clip names
+// NOTE: LISTEN_RATE must match the one in supabase/edge-functions/text-audio.js and
+// scripts/texts/build_text_audio.py, which pre-generate each text's audio (the clip names
 // depend on it). Change them together and regenerate the audio.
 const LISTEN_RATE = 0.75;
 

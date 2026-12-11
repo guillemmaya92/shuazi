@@ -12,7 +12,7 @@ import { invalidateDictionaryCache } from './data-cache.js';
      depending on the active language.
    - Any other field (`phrase`, `pinyin`…) is written as is.
    Writes are protected in the database by the "admin update" policies
-   (scripts/supabase_admin_edit_meaning.sql), not by this UI. */
+   (the "admin update" policies in supabase/schema/tables/), not by this UI. */
 
 // Where each table's rows live in memory, so the edit shows up everywhere without a reload.
 const COLLECTION = {
