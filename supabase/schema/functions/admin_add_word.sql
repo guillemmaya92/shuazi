@@ -85,12 +85,13 @@ begin
   select c2.radical into v_first_rad from chars c2 where c2.char = left(v_word, 1);
 
   select coalesce(max(id), 0) + 1 into v_word_id from words;
-  insert into words (id, word, pinyin, meaning, meaning_es, hsk, radical, pos, stroke, productive, frequency)
+  insert into words (id, word, pinyin, meaning, meaning_es, hsk, radical, pos, stroke, productive, frequency, antonym)
   values (
     v_word_id, v_word, p->>'pinyin', p->>'meaning', p->>'meaning_es', v_hsk, v_first_rad, p->>'pos',
     v_stroke,
     (select coalesce(max(productive), 0) + 1 from words),
-    0
+    0,
+    nullif(btrim(p->>'antonym'), '')
   );
 
   insert into char_word (id_char, id_word)

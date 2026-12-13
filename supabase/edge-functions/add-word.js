@@ -25,10 +25,13 @@
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 const DEEPSEEK_MODEL = Deno.env.get("DEEPSEEK_MODEL")?.trim() || "deepseek-flash";
 const MAX_WORD_CHARS = 8;
-const PHRASE_COUNT = 5;
-const MAX_TOKENS = 4000;
+const MAX_ANTONYM_CHARS = 4;     // longest antonym stored; anything else is saved as NULL
+const PHRASE_COUNT = 5;          // phrases saved per word
+const PHRASE_REQUEST = 8;        // asked from the model: extra ones absorb the few that fail validation
+const MIN_PHRASES = 3;           // fewer valid ones than this and the reply is retried
+const MAX_TOKENS = 6000;
 const MAX_RETRIES = 2;          // transient upstream errors (429/5xx)
-const MAX_CONTENT_RETRIES = 1;  // extra DeepSeek calls when validation fails
+const MAX_CONTENT_RETRIES = 2;  // extra DeepSeek calls when validation fails
 
 // A word is Han characters only (CJK unified + extensions + compatibility).
 const HAN_ONLY_RE = /^\p{Script=Han}+$/u;
@@ -129,13 +132,17 @@ function buildPrompt({ word, missing, posTags, radicals, components }) {
     `WORD: ${word}\n` +
     `POS list: ${posList}\n\n` +
     "Return an object with exactly these keys:\n" +
-    `"word": { "pinyin", "meaning", "meaning_es", "pos" } for ${word}. ` +
+    `"word": { "pinyin", "meaning", "meaning_es", "pos", "antonym" } for ${word}. ` +
     `"pinyin": tone marks, lowercase, one space between syllables (e.g. "xué xí"). ` +
     `"meaning": short English dictionary gloss, senses separated by commas (e.g. "to learn, to study"). ` +
     `"meaning_es": Spanish gloss, senses separated by "; " (e.g. "aprender; estudiar"). ` +
-    `"pos": one code from the POS list.\n` +
+    `"pos": one code from the POS list. ` +
+    `"antonym": OPTIONAL. The most common antonym of ${word}, as ONE Simplified Chinese word of at most ${MAX_ANTONYM_CHARS} characters, written in hanzi only ` +
+    `(e.g. "大" → "小", "现在" → "过去", "工作" → "休息"). It must differ from ${word}. ` +
+    `If ${word} has no real antonym (particles, pronouns, measure words, most concrete nouns), return null. Never invent one.\n` +
     charPart +
-    `"phrases": exactly ${PHRASE_COUNT} different example sentences that each contain ${word} written exactly like that. ` +
+    `"phrases": exactly ${PHRASE_REQUEST} different example sentences that each contain ${word}, written exactly like that. ` +
+    `Only when ${word} is a separable verb-object or an idiom (e.g. 炒鱿鱼 → 炒了他的鱿鱼) may a few words come between its characters, and then all its characters must still appear in order. ` +
     `They must be the most common ways ${word} is really used in everyday life: the sentences native speakers actually say in daily situations ` +
     "(home, family, friends, work, shopping, food, travel, health, messaging), showing its most frequent meanings and its most frequent collocations, " +
     "in plain, natural, colloquial Chinese. Not textbook-style, not literary, not contrived to show off the word. " +
@@ -146,9 +153,22 @@ function buildPrompt({ word, missing, posTags, radicals, components }) {
     `Fields: "phrase" (the sentence), "pinyin" (ONLY pinyin with tone marks, lowercase: the syllables of one word written together, words separated by single spaces, ` +
     `and EVERY punctuation mark of the sentence kept exactly as written in "phrase" (same full-width character, same position), attached to the word before it with a space after it. ` +
     `No Chinese characters, no digits-to-words, no extra symbols; e.g. "tā xuéxí hěn nǔlì。" for 他学习很努力。 and "wǒ xǐhuan chī píngguǒ， yě xǐhuan chī xiāngjiāo。" for 我喜欢吃苹果，也喜欢吃香蕉。), "meaning" (natural English translation), "meaning_es" (natural Spanish translation).\n` +
-    'Shape: {"word":{"pinyin":"","meaning":"","meaning_es":"","pos":""},"chars":[{"char":"","pinyin":"","meaning":"","meaning_es":"","pos":"","radical":"","stroke":0,"components":[""]}],' +
+    'Shape: {"word":{"pinyin":"","meaning":"","meaning_es":"","pos":"","antonym":null},"chars":[{"char":"","pinyin":"","meaning":"","meaning_es":"","pos":"","radical":"","stroke":0,"components":[""]}],' +
     '"phrases":[{"phrase":"","pinyin":"","meaning":"","meaning_es":""}]}'
   );
+}
+
+// The antonym to store, or null.
+function validAntonym(a, word) {
+  return HAN_ONLY_RE.test(a) && [...a].length <= MAX_ANTONYM_CHARS && a !== word ? a : null;
+}
+
+// Does the sentence use the word? Exactly, or split by a few words (separable verbs / idioms:
+// 炒鱿鱼 -> 炒了他的鱿鱼), with all its characters in order.
+function usesWord(phrase, word) {
+  if (phrase.includes(word)) return true;
+  const chars = [...word];
+  return chars.length >= 2 && new RegExp(chars.join(".{0,6}"), "u").test(phrase);
 }
 
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -162,6 +182,9 @@ function validate(parsed, { word, missing, posSet, radicalSet, componentSet }) {
     meaning: str(w.meaning),
     meaning_es: str(w.meaning_es),
     pos: posSet.has(str(w.pos)) ? str(w.pos) : null,
+    // Optional: one Han-only word of at most MAX_ANTONYM_CHARS characters, other than the word
+    // itself. Anything else (missing, null, too long, not hanzi) is simply saved as NULL.
+    antonym: validAntonym(str(w.antonym), word),
   };
 
   const byChar = new Map((Array.isArray(parsed.chars) ? parsed.chars : []).map((c) => [str(c?.char), c]));
@@ -182,20 +205,27 @@ function validate(parsed, { word, missing, posSet, radicalSet, componentSet }) {
     });
   }
 
+  // Phrases: keep every valid one, then pick PHRASE_COUNT spread over the list (it goes short -> long).
   const seen = new Set();
-  const phrases = [];
+  const valid = [];
+  const rejected = { noWord: 0, incomplete: 0, pinyin: 0, duplicate: 0 };   // why, for the logs
+  const marks = (s) => s.replace(/[\p{L}\p{N}\s]/gu, "");
   for (const p of Array.isArray(parsed.phrases) ? parsed.phrases : []) {
     const phrase = str(p?.phrase);
-    if (!phrase || !phrase.includes(word) || !HAN_RE.test(phrase) || seen.has(phrase)) continue;
-    if (!str(p.pinyin) || !str(p.meaning) || !str(p.meaning_es)) continue;
+    if (!phrase || !HAN_RE.test(phrase) || !usesWord(phrase, word)) { rejected.noWord++; continue; }
+    if (seen.has(phrase)) { rejected.duplicate++; continue; }
+    if (!str(p.pinyin) || !str(p.meaning) || !str(p.meaning_es)) { rejected.incomplete++; continue; }
     // The pinyin must keep the sentence's punctuation (same marks, same order) and no hanzi.
-    const marks = (s) => s.replace(/[\p{L}\p{N}\s]/gu, "");
-    if (HAN_RE.test(p.pinyin) || marks(phrase) !== marks(str(p.pinyin))) continue;
+    if (HAN_RE.test(p.pinyin) || marks(phrase) !== marks(str(p.pinyin))) { rejected.pinyin++; continue; }
     seen.add(phrase);
-    phrases.push({ phrase, pinyin: str(p.pinyin).toLowerCase(), meaning: str(p.meaning), meaning_es: str(p.meaning_es) });
-    if (phrases.length === PHRASE_COUNT) break;
+    valid.push({ phrase, pinyin: str(p.pinyin).toLowerCase(), meaning: str(p.meaning), meaning_es: str(p.meaning_es) });
   }
-  if (phrases.length < PHRASE_COUNT) return { invalid: `only ${phrases.length} valid phrases` };
+  if (valid.length < MIN_PHRASES) {
+    return { invalid: `only ${valid.length} valid phrases (rejected: ${JSON.stringify(rejected)})` };
+  }
+  const phrases = valid.length <= PHRASE_COUNT
+    ? valid
+    : Array.from({ length: PHRASE_COUNT }, (_, i) => valid[Math.round(i * (valid.length - 1) / (PHRASE_COUNT - 1))]);
 
   return { data: { ...wordData, chars, phrases } };
 }
